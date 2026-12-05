@@ -1,0 +1,1027 @@
+{
+  "versi": 1,
+  "umum": {
+    "namaOrganisasi": "Pengurus Daerah IKADI Kabupaten Nganjuk",
+    "alamat": "[Jl. …, Kec. …, Kabupaten Nganjuk, Jawa Timur]",
+    "whatsapp": "",
+    "whatsappTampil": "[08xx-xxxx-xxxx]",
+    "email": "",
+    "sosial": {
+      "facebook": "https://www.facebook.com/ikadi.nganjuk.3",
+      "youtube": "https://www.youtube.com/@ikadi.nganjuk",
+      "tiktok": "https://www.tiktok.com/@ikadi.nganjuk",
+      "instagram": "https://www.instagram.com/ikadinganjuk/"
+    },
+    "youtubeChannelId": "UCrlpQm848Ub1Td4yQifgHsQ",
+    "periodePengurus": "[20xx–20xx]"
+  },
+  "beranda": {
+    "bismillah": "بسم الله الرحمن الرحيم",
+    "judul": "Menebar dakwah yang menyejukkan di Bumi Anjuk Ladang",
+    "judulSorot": "menyejukkan",
+    "lead": "Pengurus Daerah Ikatan Dai Indonesia (IKADI) Kabupaten Nganjuk — wadah para dai dan daiyah untuk membina umat dengan Islam yang rahmatan lil ‘alamin.",
+    "ayat": {
+      "arab": "ادْعُ إِلَىٰ سَبِيلِ رَبِّكَ بِالْحِكْمَةِ وَالْمَوْعِظَةِ الْحَسَنَةِ",
+      "terjemah": "“Serulah (manusia) kepada jalan Tuhanmu dengan hikmah dan pelajaran yang baik.”",
+      "sumber": "QS. An-Nahl: 125"
+    }
+  },
+  "tentang": {
+    "judul": "Rumah bersama para dai Kabupaten Nganjuk",
+    "paragraf": [
+      "Ikatan Dai Indonesia (IKADI) adalah organisasi kemasyarakatan Islam yang menghimpun para dai, ustadz, dan daiyah dari berbagai latar belakang. Fokus utamanya adalah melahirkan dan membina dai yang berilmu, berakhlak, dan mampu berdakwah secara santun di tengah masyarakat.",
+      "IKADI Kabupaten Nganjuk merupakan pengurus daerah yang berkhidmat di [tahun berdiri], berada di bawah koordinasi Pengurus Wilayah IKADI Jawa Timur. Kami bersinergi dengan masjid, pesantren, sekolah, majelis taklim, serta pemerintah daerah untuk menghadirkan dakwah yang mempersatukan umat.",
+      "[Tambahkan sejarah singkat berdirinya IKADI Nganjuk di sini.]"
+    ],
+    "visi": "[Sesuaikan dengan AD/ART] Menjadi wadah dai yang profesional dan terpercaya dalam mewujudkan masyarakat Nganjuk yang berakhlak mulia, rukun, dan diridhai Allah SWT.",
+    "misi": [
+      "Meningkatkan kualitas keilmuan dan kompetensi dakwah para dai.",
+      "Menyebarkan Islam yang wasathiyah dan rahmatan lil ‘alamin.",
+      "Membina majelis taklim, remaja masjid, dan generasi muda.",
+      "Menjalin sinergi dengan ormas Islam, pemerintah, dan masyarakat.",
+      "Menghadirkan dakwah yang menjawab persoalan sosial umat."
+    ]
+  },
+  "statistik": [
+    {
+      "angka": "[00]",
+      "label": "Dai & daiyah terdaftar"
+    },
+    {
+      "angka": "20",
+      "label": "Kecamatan jangkauan dakwah"
+    },
+    {
+      "angka": "[00]",
+      "label": "Majelis taklim binaan"
+    },
+    {
+      "angka": "[0000]",
+      "label": "Tahun berdiri di Nganjuk"
+    }
+  ],
+  "program": [
+    {
+      "ikon": "kaderisasi",
+      "judul": "Kaderisasi Dai",
+      "deskripsi": "Pelatihan dan sertifikasi dai muda: materi keislaman, metode dakwah, dan public speaking."
+    },
+    {
+      "ikon": "kajian",
+      "judul": "Kajian Rutin",
+      "deskripsi": "Kajian tafsir, hadits, fiqih, dan tahsin Al-Qur’an di masjid-masjid se-Kabupaten Nganjuk."
+    },
+    {
+      "ikon": "layanan",
+      "judul": "Layanan Dai",
+      "deskripsi": "Pengiriman dai untuk khutbah Jumat, pengajian, walimah, dan peringatan hari besar Islam."
+    },
+    {
+      "ikon": "sosial",
+      "judul": "Dakwah Sosial",
+      "deskripsi": "Bakti sosial, santunan yatim dan dhuafa, serta pendampingan saat bencana bersama mitra."
+    },
+    {
+      "ikon": "digital",
+      "judul": "Dakwah Digital",
+      "deskripsi": "Konten kajian singkat, siaran langsung, dan artikel keislaman di media sosial IKADI Nganjuk."
+    },
+    {
+      "ikon": "remaja",
+      "judul": "Pembinaan Remaja",
+      "deskripsi": "Mentoring keislaman bagi pelajar dan remaja masjid untuk membentengi generasi muda."
+    }
+  ],
+  "jadwal": {
+    "catatan": "Terbuka untuk umum. [Ganti dengan jadwal sebenarnya.]",
+    "items": [
+      {
+        "waktu": "Ahad, ba’da Subuh",
+        "tema": "Tafsir Juz ‘Amma",
+        "pemateri": "[Nama Ustadz]",
+        "tempat": "[Masjid …, Nganjuk]",
+        "jenis": "Umum"
+      },
+      {
+        "waktu": "Selasa, ba’da Maghrib",
+        "tema": "Fiqih Ibadah Sehari-hari",
+        "pemateri": "[Nama Ustadz]",
+        "tempat": "[Masjid …, Kertosono]",
+        "jenis": "Umum"
+      },
+      {
+        "waktu": "Kamis, 09.00 WIB",
+        "tema": "Kajian Muslimah",
+        "pemateri": "[Nama Ustadzah]",
+        "tempat": "[Majelis Taklim …]",
+        "jenis": "Muslimah"
+      },
+      {
+        "waktu": "Sabtu, 15.30 WIB",
+        "tema": "Tahsin Al-Qur’an",
+        "pemateri": "[Nama Ustadz]",
+        "tempat": "[Sekretariat IKADI]",
+        "jenis": "Kelas"
+      }
+    ]
+  },
+  "kegiatan": [
+    {
+      "judul": "Pelatihan Dai Muda Angkatan […]",
+      "tanggal": "",
+      "ringkasan": "Ringkasan singkat kegiatan, peserta, dan hasilnya.",
+      "foto": ""
+    },
+    {
+      "judul": "Tabligh Akbar Menyambut Ramadhan",
+      "tanggal": "",
+      "ringkasan": "Ringkasan singkat kegiatan, peserta, dan hasilnya.",
+      "foto": ""
+    },
+    {
+      "judul": "Santunan Yatim dan Dhuafa",
+      "tanggal": "",
+      "ringkasan": "Ringkasan singkat kegiatan, peserta, dan hasilnya.",
+      "foto": ""
+    }
+  ],
+  "pengurus": [
+    {
+      "nama": "[Nama Lengkap]",
+      "jabatan": "Ketua",
+      "foto": ""
+    },
+    {
+      "nama": "[Nama Lengkap]",
+      "jabatan": "Wakil Ketua",
+      "foto": ""
+    },
+    {
+      "nama": "[Nama Lengkap]",
+      "jabatan": "Sekretaris",
+      "foto": ""
+    },
+    {
+      "nama": "[Nama Lengkap]",
+      "jabatan": "Bendahara",
+      "foto": ""
+    }
+  ],
+  "video": [
+    {
+      "id": "TYR_YODtuAw",
+      "judul": "Pilar",
+      "pemateri": "Pilar Kemulian Sebagai Pintu Surga - Dr. H. Ibrohim, ST, MT",
+      "tanggal": "2026-11-15",
+      "durasi": "1:16:48",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "kajian"
+    },
+    {
+      "id": "4TQm7IP0FdA",
+      "judul": "Shalat Khusyu'",
+      "pemateri": "Gus Abdul Wahab / PP Roudlotul Qur'an Miftahul Huda ( Keringan Nganjuk )",
+      "tanggal": "2026-11-01",
+      "durasi": "1:00:07",
+      "tema": "Ibadah",
+      "jenis": "kajian"
+    },
+    {
+      "id": "DsZ1mB07rXg",
+      "judul": "Lima Buah dari Maqom Ma'rifatullah (Part 2)",
+      "pemateri": "Prof. Dr. H. Moh. Sholeh, M. Pd",
+      "tanggal": "2026-10-18",
+      "durasi": "25:08",
+      "tema": "Aqidah & Iman",
+      "jenis": "kajian"
+    },
+    {
+      "id": "9YchDW5a4ic",
+      "judul": "Lima Buah dari Maqom Ma'rifatullah (Part 1)",
+      "pemateri": "Prof. Dr. H. Moh. Sholeh, M. Pd",
+      "tanggal": "2026-10-18",
+      "durasi": "1:07:07",
+      "tema": "Aqidah & Iman",
+      "jenis": "kajian"
+    },
+    {
+      "id": "VeqeG_RFsJ4",
+      "judul": "5 Amalan Yang Membuat Rizki Kita Melimpah",
+      "pemateri": "KH. Abu Hasan Al-Hafidz, Lc",
+      "tanggal": "2026-10-04",
+      "durasi": "1:15:37",
+      "tema": "Rezeki & Muamalah",
+      "jenis": "kajian"
+    },
+    {
+      "id": "f-d3dU9s61Q",
+      "judul": "Hikmah Ittiba' Rasulullah SAW",
+      "pemateri": "Ustadz H. Nawawi Abdurrahim, S. Sos / Da'i Ikadi Kediri",
+      "tanggal": "2026-09-20",
+      "durasi": "1:12:26",
+      "tema": "Sirah & Sejarah",
+      "jenis": "kajian"
+    },
+    {
+      "id": "RPkrZXp9KFQ",
+      "judul": "Istimewanya Ummat Rasulullah Muhammad",
+      "pemateri": "H. Nashir Fahmi, M.HI",
+      "tanggal": "2026-09-06",
+      "durasi": "38:11",
+      "tema": "Sirah & Sejarah",
+      "jenis": "kajian"
+    },
+    {
+      "id": "ITjmGIFtOuE",
+      "judul": "Makna Tirakatan dalam Perspektif Sejarah Indonesia",
+      "pemateri": "KH Dr. Bustanul Arifin, M.Pdi",
+      "tanggal": "2026-08-16",
+      "durasi": "45:01",
+      "tema": "Sirah & Sejarah",
+      "jenis": "kajian"
+    },
+    {
+      "id": "I81D92nm168",
+      "judul": "Ikhtiar Menjemput Keberlimpahan Keberkahan Rezeki",
+      "pemateri": "Darmadi, SE",
+      "tanggal": "2026-08-02",
+      "durasi": "44:14",
+      "tema": "Rezeki & Muamalah",
+      "jenis": "kajian"
+    },
+    {
+      "id": "V_nBwM5vQ08",
+      "judul": "Menyiapkan Generasi Tangguh: Tadabur QS An-Nisa: 9",
+      "pemateri": "Dr. Imron Muzaki, M. Psi",
+      "tanggal": "2026-07-19",
+      "durasi": "1:00:26",
+      "tema": "Keluarga & Generasi",
+      "jenis": "kajian"
+    },
+    {
+      "id": "KcHn8bCiggk",
+      "judul": "Healing Jiwa Kunci Hidup Tenang",
+      "pemateri": "Ust Salim Ats Saqofi / Pengasuh Ponpes Al Izzah",
+      "tanggal": "2026-07-05",
+      "durasi": "1:04:12",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "kajian"
+    },
+    {
+      "id": "yQHfz6c8F_g",
+      "judul": "Menjadi Generasi Rabbani di Tengah Tantangan Modernisasi",
+      "pemateri": "dr. Azhar Anwar, MM, MMRS",
+      "tanggal": "2026-06-21",
+      "durasi": "1:07:34",
+      "tema": "Keluarga & Generasi",
+      "jenis": "kajian"
+    },
+    {
+      "id": "FJqDi4Er08g",
+      "judul": "Mengejar 4 Kekayaan",
+      "pemateri": "H. Moh. Shoberi, S. Pd. I / Pembina IKADI Nganjuk",
+      "tanggal": "2026-06-07",
+      "durasi": "1:03:23",
+      "tema": "Rezeki & Muamalah",
+      "jenis": "kajian"
+    },
+    {
+      "id": "jugOQ_U_ia4",
+      "judul": "Siaran Langsung Kajian Ahad Pagi IKADI Nganjuk",
+      "pemateri": "",
+      "tanggal": "2026-05-17",
+      "durasi": "1:02:09",
+      "tema": "Umum",
+      "jenis": "kajian"
+    },
+    {
+      "id": "5lzRb-djv0M",
+      "judul": "Keutamaan Ibadah Haji",
+      "pemateri": "KH Ali Mansur Kastam",
+      "tanggal": "2026-05-02",
+      "durasi": "1:18:26",
+      "tema": "Haji & Umrah",
+      "jenis": "kajian"
+    },
+    {
+      "id": "yIvwk5juDQw",
+      "judul": "Dzulqa'dah Cermin Keimanan dan Ketaqwaan",
+      "pemateri": "Ustadz Miqdad Robbani, Lc.",
+      "tanggal": "2026-04-19",
+      "durasi": "50:31",
+      "tema": "Aqidah & Iman",
+      "jenis": "kajian"
+    },
+    {
+      "id": "ccxddPcP83I",
+      "judul": "Gaya Seorang Pemenang",
+      "pemateri": "Ustadz Slamet Junaidi / PW Ikadi Jatim",
+      "tanggal": "2026-04-05",
+      "durasi": "1:01:20",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "kajian"
+    },
+    {
+      "id": "1q9AK8THbSY",
+      "judul": "Performa Akhir Surat Al Kahfi",
+      "pemateri": "Dr. KH. Kharisudin Aqib, M.Ag",
+      "tanggal": "2026-03-15",
+      "durasi": "53:55",
+      "tema": "Al-Qur'an & Tafsir",
+      "jenis": "kajian"
+    },
+    {
+      "id": "KpBZTkoGfH0",
+      "judul": "Meraih Kemuliaan Dengan Berkah di Bulan Suci Ramadhan",
+      "pemateri": "KH. Hasyim Jalaluddin",
+      "tanggal": "2026-03-01",
+      "durasi": "1:20:04",
+      "tema": "Ramadhan",
+      "jenis": "kajian"
+    },
+    {
+      "id": "7KEjrKStUas",
+      "judul": "Fiqih Ringkas Ramadhan",
+      "pemateri": "Ustadz M. Ainul Alfi, AQ / Alumni Ma'had Haram Nabawi Madinah",
+      "tanggal": "2026-02-15",
+      "durasi": "1:14:34",
+      "tema": "Ramadhan",
+      "jenis": "kajian"
+    },
+    {
+      "id": "RR3QwZnfG1M",
+      "judul": "Eling Lan Waspodo",
+      "pemateri": "Ustadz Hudzaifah Supandi / Da'i Kediri",
+      "tanggal": "2026-02-01",
+      "durasi": "1:00:27",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "kajian"
+    },
+    {
+      "id": "U5uB1NOlsIc",
+      "judul": "Menggapai Kesuksesan Dengan Sabar dan Shalat",
+      "pemateri": "Dr. Jamaludin Ahmad Khaliq, Lc, MA",
+      "tanggal": "2026-01-18",
+      "durasi": "1:11:05",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "kajian"
+    },
+    {
+      "id": "Vg-z5UXgXbk",
+      "judul": "Merencanakan Amal",
+      "pemateri": "Ustadz Marenda Darwis / Da'i Ikadi Kabupaten Kediri",
+      "tanggal": "2026-01-04",
+      "durasi": "1:04:11",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "kajian"
+    },
+    {
+      "id": "rf5Ck9WnLfA",
+      "judul": "Journey to Allah Ta'ala",
+      "pemateri": "Ustadz Salim Ats-Tsaqofi, S. Pd. I / Pengasuh PP Al Izzah Jombang",
+      "tanggal": "2025-12-20",
+      "durasi": "2:03:07",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "kajian"
+    },
+    {
+      "id": "9hHD6RyBcAg",
+      "judul": "Resep Hidup Nikmat dan Bahagia",
+      "pemateri": "Ustadz Abu Hasan Al Hafidz",
+      "tanggal": "2025-12-07",
+      "durasi": "1:02:31",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "kajian"
+    },
+    {
+      "id": "oM2lcJKQfZE",
+      "judul": "Yang Tersia-siakan",
+      "pemateri": "Ndan Dedi, M. S, SH",
+      "tanggal": "2025-11-16",
+      "durasi": "1:10:59",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "kajian"
+    },
+    {
+      "id": "_bkKfEv-cRs",
+      "judul": "Bagaimana Menggapai Puncak Maqam Spiritual",
+      "pemateri": "Prof. Dr. Moh. Sholeh, M. Pd",
+      "tanggal": "2025-11-02",
+      "durasi": "1:22:38",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "kajian"
+    },
+    {
+      "id": "HM7Z0C4Z8UY",
+      "judul": "Kajian Ahad Pagi IKADI Nganjuk",
+      "pemateri": "",
+      "tanggal": "2025-10-19",
+      "durasi": "1:08:57",
+      "tema": "Umum",
+      "jenis": "kajian"
+    },
+    {
+      "id": "e79uCe7HP8Y",
+      "judul": "Jangan Remehkan Mereka",
+      "pemateri": "Ust. H. Moh. Shoberi, S. Pd. I",
+      "tanggal": "2025-10-05",
+      "durasi": "1:12:57",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "kajian"
+    },
+    {
+      "id": "KViGiXOtckU",
+      "judul": "Kajian Ahad Pagi IKADI Nganjuk",
+      "pemateri": "",
+      "tanggal": "2025-09-21",
+      "durasi": "1:04:23",
+      "tema": "Umum",
+      "jenis": "kajian"
+    },
+    {
+      "id": "NPDbybJbSSs",
+      "judul": "Kajian Ahad Pagi IKADI Nganjuk",
+      "pemateri": "",
+      "tanggal": "2025-09-07",
+      "durasi": "44:15",
+      "tema": "Umum",
+      "jenis": "kajian"
+    },
+    {
+      "id": "n5-JdxUKWIY",
+      "judul": "Kajian Ahad Pagi IKADI Nganjuk (Bagian Akhir)",
+      "pemateri": "",
+      "tanggal": "2025-09-07",
+      "durasi": "17:43",
+      "tema": "Umum",
+      "jenis": "kajian"
+    },
+    {
+      "id": "PLUVBsTy4U4",
+      "judul": "Siaran Langsung Kajian Ahad Pagi IKADI Nganjuk",
+      "pemateri": "",
+      "tanggal": "2025-08-03",
+      "durasi": "56:30",
+      "tema": "Umum",
+      "jenis": "kajian"
+    },
+    {
+      "id": "eggq1Z1glmI",
+      "judul": "Kajian Ahad Pagi IKADI Nganjuk",
+      "pemateri": "",
+      "tanggal": "2025-07-20",
+      "durasi": "1:11:27",
+      "tema": "Umum",
+      "jenis": "kajian"
+    },
+    {
+      "id": "QZgSOp34fRE",
+      "judul": "Mempersiapkan Bekal Sebelum Ajal Tiba",
+      "pemateri": "",
+      "tanggal": "2025-07-06",
+      "durasi": "1:12:56",
+      "tema": "Aqidah & Iman",
+      "jenis": "kajian"
+    },
+    {
+      "id": "gtgbidaInKU",
+      "judul": "Akhlak Rasul Sebagai Performa Akhir Surat At-Taubah",
+      "pemateri": "Dr. K.H Kharisudin Aqib, M.Ag",
+      "tanggal": "2025-06-15",
+      "durasi": "41:00",
+      "tema": "Al-Qur'an & Tafsir",
+      "jenis": "kajian"
+    },
+    {
+      "id": "G5prHOfWyRQ",
+      "judul": "Sakaratul Maut dan Perjalanan Ruh",
+      "pemateri": "Ustadz Andi Usman Taufan",
+      "tanggal": "2025-06-01",
+      "durasi": "1:26:36",
+      "tema": "Aqidah & Iman",
+      "jenis": "kajian"
+    },
+    {
+      "id": "MyOA7X1168E",
+      "judul": "Pantaskan Diri Untuk Mendapatkan Panggilan ke Tanah Suci",
+      "pemateri": "Ustadz H. Nawawi Abdurrahim, S.Sos",
+      "tanggal": "2025-05-18",
+      "durasi": "1:14:32",
+      "tema": "Haji & Umrah",
+      "jenis": "kajian"
+    },
+    {
+      "id": "9MR6tqi21F0",
+      "judul": "Menaklukkan Kerasnya Hidup Dengan Al-Qur'an",
+      "pemateri": "Ustadz Ahmad Arqom, M.Sos",
+      "tanggal": "2025-05-04",
+      "durasi": "1:18:40",
+      "tema": "Al-Qur'an & Tafsir",
+      "jenis": "kajian"
+    },
+    {
+      "id": "XQcRDhb6jbI",
+      "judul": "Alamate Istiqomah",
+      "pemateri": "Ustadz Abu Hudzaifah Supandi",
+      "tanggal": "2025-04-20",
+      "durasi": "1:23:23",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "kajian"
+    },
+    {
+      "id": "2Ps2mp52ciY",
+      "judul": "Nuzulul Qur'an",
+      "pemateri": "Ustadz H. M. Shoberi, S.Pd.I",
+      "tanggal": "2025-03-16",
+      "durasi": "39:47",
+      "tema": "Ramadhan",
+      "jenis": "kajian"
+    },
+    {
+      "id": "YHsWNIU2iko",
+      "judul": "Hal-Hal yang Sering Dilupakan di Bulan Ramadhan",
+      "pemateri": "Ustadz Marenda Darwis",
+      "tanggal": "2025-03-16",
+      "durasi": "1:14:38",
+      "tema": "Ramadhan",
+      "jenis": "kajian"
+    },
+    {
+      "id": "i8l5HToej8Y",
+      "judul": "Jangan Terlambat, Bersegeralah",
+      "pemateri": "Ustadz Rifqillah Al-Ala, Lc / Mahasiswa S2 Al-Azhar Mesir",
+      "tanggal": "2025-03-02",
+      "durasi": "25:16",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "kajian"
+    },
+    {
+      "id": "0eLST9dw_IY",
+      "judul": "Jangan Terlambat, Bersegeralah (Bagian 2)",
+      "pemateri": "Ustadz Rifqillah Al-Ala, Lc / Mahasiswa S2 Al-Azhar Mesir",
+      "tanggal": "2025-03-02",
+      "durasi": "15:37",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "kajian"
+    },
+    {
+      "id": "BQqXayzu54U",
+      "judul": "Berburu Jannah di Bulan Penuh Berkah",
+      "pemateri": "Ustadz Salim Ats-Tsaqofi, S.Pd.I",
+      "tanggal": "2025-02-16",
+      "durasi": "1:09:22",
+      "tema": "Ramadhan",
+      "jenis": "kajian"
+    },
+    {
+      "id": "LVwsKc7O2OU",
+      "judul": "Mengamalkan Qur'an Tanpa Membaca",
+      "pemateri": "",
+      "tanggal": "2026-02-28",
+      "durasi": "",
+      "tema": "Al-Qur'an & Tafsir",
+      "jenis": "short"
+    },
+    {
+      "id": "aWx0eUfBun8",
+      "judul": "Baca dan Amalkan Al-Qur'an Seperti Buah Utrujah",
+      "pemateri": "",
+      "tanggal": "2026-02-27",
+      "durasi": "",
+      "tema": "Al-Qur'an & Tafsir",
+      "jenis": "short"
+    },
+    {
+      "id": "66MYaasEK8s",
+      "judul": "Ikhlas adalah Ruh Ibadah. Jangan Sampai Puasa Hanya karena Takut Dinilai Manusia",
+      "pemateri": "",
+      "tanggal": "2026-02-26",
+      "durasi": "",
+      "tema": "Ramadhan",
+      "jenis": "short"
+    },
+    {
+      "id": "Ti9xF9AVYIY",
+      "judul": "Tingkatkan Ibadah di Bulan Ramadhan",
+      "pemateri": "",
+      "tanggal": "2026-02-25",
+      "durasi": "",
+      "tema": "Ramadhan",
+      "jenis": "short"
+    },
+    {
+      "id": "UkxNaUsNFcs",
+      "judul": "Ziyadatut Tha'at: Menambah Ketaatan",
+      "pemateri": "",
+      "tanggal": "2026-02-24",
+      "durasi": "",
+      "tema": "Ramadhan",
+      "jenis": "short"
+    },
+    {
+      "id": "Y0Ukf7R40t8",
+      "judul": "Mengisi Ulang Iman dengan Menahan Syahwat",
+      "pemateri": "",
+      "tanggal": "2026-02-23",
+      "durasi": "",
+      "tema": "Ramadhan",
+      "jenis": "short"
+    },
+    {
+      "id": "RGcghdC2kno",
+      "judul": "Mengisi Ulang Iman dengan Tahdzibun Nafs",
+      "pemateri": "",
+      "tanggal": "2026-02-23",
+      "durasi": "",
+      "tema": "Ramadhan",
+      "jenis": "short"
+    },
+    {
+      "id": "Tjk-y0d3Pp0",
+      "judul": "Ramadhan adalah Tajdidul 'Ahdi (Memperbarui Perjanjian)",
+      "pemateri": "",
+      "tanggal": "2026-02-22",
+      "durasi": "",
+      "tema": "Ramadhan",
+      "jenis": "short"
+    },
+    {
+      "id": "zNocEYl3PPM",
+      "judul": "Semua Hamba Allah Awalnya Fitrah dan Taat",
+      "pemateri": "",
+      "tanggal": "2026-02-20",
+      "durasi": "",
+      "tema": "Aqidah & Iman",
+      "jenis": "short"
+    },
+    {
+      "id": "PGqCN5dW-LQ",
+      "judul": "Melanggar Janji dengan Allah, Bahaya!",
+      "pemateri": "",
+      "tanggal": "2026-02-19",
+      "durasi": "",
+      "tema": "Aqidah & Iman",
+      "jenis": "short"
+    },
+    {
+      "id": "b8cpbmmd2ZM",
+      "judul": "Janji Kita kepada Allah… Tapi Kita Lupa",
+      "pemateri": "",
+      "tanggal": "2026-02-18",
+      "durasi": "",
+      "tema": "Aqidah & Iman",
+      "jenis": "short"
+    },
+    {
+      "id": "enE2fPuGXyU",
+      "judul": "Ramadhan Biasa Saja? Rugi Besar!",
+      "pemateri": "",
+      "tanggal": "2026-02-18",
+      "durasi": "",
+      "tema": "Ramadhan",
+      "jenis": "short"
+    },
+    {
+      "id": "J9OHth6ct_4",
+      "judul": "Ramadhan, Waktu Paling Cocok untuk Mengisi Ulang Iman",
+      "pemateri": "",
+      "tanggal": "2026-02-17",
+      "durasi": "",
+      "tema": "Ramadhan",
+      "jenis": "short"
+    },
+    {
+      "id": "U36Zgta2KRY",
+      "judul": "Kenapa Ramadhan Disebut Kesempatan Emas?",
+      "pemateri": "",
+      "tanggal": "2026-02-14",
+      "durasi": "",
+      "tema": "Ramadhan",
+      "jenis": "short"
+    },
+    {
+      "id": "GJuCFcwFAHU",
+      "judul": "Eling Lan Waspodo - Ustadz Hudzaifah Supandi",
+      "pemateri": "",
+      "tanggal": "2026-01-31",
+      "durasi": "",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "short"
+    },
+    {
+      "id": "ofZJscAIlzQ",
+      "judul": "Kadang Kita Lupa Jika Manusia Tidak Sempurna",
+      "pemateri": "",
+      "tanggal": "2025-12-24",
+      "durasi": "",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "short"
+    },
+    {
+      "id": "igYw1q7HNkI",
+      "judul": "Resep Hidup Seneng #1: Sadar Dunia Tidak Pernah Sempurna",
+      "pemateri": "",
+      "tanggal": "2025-12-23",
+      "durasi": "",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "short"
+    },
+    {
+      "id": "xYzoxKZAl0g",
+      "judul": "Resep Hidup Seneng #5: Puncaknya adalah Bersyukur",
+      "pemateri": "",
+      "tanggal": "2025-12-21",
+      "durasi": "",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "short"
+    },
+    {
+      "id": "s4-X4BCSfOE",
+      "judul": "Kalau Hidup Terasa Berat, Mungkin Ini Obatnya",
+      "pemateri": "",
+      "tanggal": "2025-12-20",
+      "durasi": "",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "short"
+    },
+    {
+      "id": "3PpFkG3LjCM",
+      "judul": "Nikmat Itu Sederhana, Tapi Sering Dilupakan",
+      "pemateri": "",
+      "tanggal": "2025-12-19",
+      "durasi": "",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "short"
+    },
+    {
+      "id": "1QSILNOJMn0",
+      "judul": "Resep Hidup Seneng #3: Kalau Mau Tenang, Kuncinya Memaafkan",
+      "pemateri": "",
+      "tanggal": "2025-12-18",
+      "durasi": "",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "short"
+    },
+    {
+      "id": "1RWNN6FaH04",
+      "judul": "Resep Hidup Seneng #4: Setelah Memaafkan, Nikmati Lebihnya",
+      "pemateri": "",
+      "tanggal": "2025-12-17",
+      "durasi": "",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "short"
+    },
+    {
+      "id": "pGxkAP_MoWw",
+      "judul": "Resep Hidup Seneng #2: Nerima Kekurangan",
+      "pemateri": "",
+      "tanggal": "2025-12-16",
+      "durasi": "",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "short"
+    },
+    {
+      "id": "h3UNxogWKhQ",
+      "judul": "Bahagia Itu Kadang Bukan Soal Fisik",
+      "pemateri": "",
+      "tanggal": "2025-12-15",
+      "durasi": "",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "short"
+    },
+    {
+      "id": "tcdcujCNtJI",
+      "judul": "Resep Hidup Seneng Versi Singkat",
+      "pemateri": "",
+      "tanggal": "2025-12-14",
+      "durasi": "",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "short"
+    },
+    {
+      "id": "4yBq6UcLGpo",
+      "judul": "Yang Paling Menenangkan Hati adalah Punya Pasangan Hidup",
+      "pemateri": "",
+      "tanggal": "2025-12-14",
+      "durasi": "",
+      "tema": "Keluarga & Generasi",
+      "jenis": "short"
+    },
+    {
+      "id": "NSrOTP_4_6Y",
+      "judul": "Resep Hidup Nikmat dan Bahagia",
+      "pemateri": "",
+      "tanggal": "2025-12-05",
+      "durasi": "",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "short"
+    },
+    {
+      "id": "yqlk5OqJTG0",
+      "judul": "Bagaimana Cara Mempercepat Datangnya Pertolongan Allah?",
+      "pemateri": "",
+      "tanggal": "2025-11-26",
+      "durasi": "",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "short"
+    },
+    {
+      "id": "a_g-4fR6tgs",
+      "judul": "Rahasia: Orang yang Gemar Berinfak Mudah Ditolong Allah",
+      "pemateri": "",
+      "tanggal": "2025-11-25",
+      "durasi": "",
+      "tema": "Rezeki & Muamalah",
+      "jenis": "short"
+    },
+    {
+      "id": "TZ7NARYjGUA",
+      "judul": "Doa yang Membuka Jalan Saat Semua Terasa Sulit",
+      "pemateri": "",
+      "tanggal": "2025-11-24",
+      "durasi": "",
+      "tema": "Ibadah",
+      "jenis": "short"
+    },
+    {
+      "id": "Id2ERW8ragM",
+      "judul": "Pantaskan Diri Agar Allah Memanggil ke Tanah Suci",
+      "pemateri": "",
+      "tanggal": "2025-11-23",
+      "durasi": "",
+      "tema": "Haji & Umrah",
+      "jenis": "short"
+    },
+    {
+      "id": "qkUkiCqSTAw",
+      "judul": "Hanya Allah yang Memanggil ke Tanah Suci — Sudahkah Kita Memantaskan Diri?",
+      "pemateri": "",
+      "tanggal": "2025-11-22",
+      "durasi": "",
+      "tema": "Haji & Umrah",
+      "jenis": "short"
+    },
+    {
+      "id": "B9LE8fAnViQ",
+      "judul": "Apakah Kamu Sudah Kaya? Kaya Menurut Rasulullah Punya 3 Kriteria",
+      "pemateri": "",
+      "tanggal": "2025-11-20",
+      "durasi": "",
+      "tema": "Rezeki & Muamalah",
+      "jenis": "short"
+    },
+    {
+      "id": "c7fP7ypIyCA",
+      "judul": "2 Nikmat Besar yang Sering Kita Lupakan",
+      "pemateri": "",
+      "tanggal": "2025-11-19",
+      "durasi": "",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "short"
+    },
+    {
+      "id": "lSrsiZpjm_4",
+      "judul": "Mengapa Banyak Manusia Merugi? Penjelasan Surah Al-'Asr",
+      "pemateri": "",
+      "tanggal": "2025-11-18",
+      "durasi": "",
+      "tema": "Al-Qur'an & Tafsir",
+      "jenis": "short"
+    },
+    {
+      "id": "0GmYUlI3hRo",
+      "judul": "Usaha Menjaga Kualitas Keimanan",
+      "pemateri": "",
+      "tanggal": "2025-11-18",
+      "durasi": "",
+      "tema": "Aqidah & Iman",
+      "jenis": "short"
+    },
+    {
+      "id": "4Uv7Lchx8Dk",
+      "judul": "Mana yang Lebih Sulit: Sabar atau Syukur?",
+      "pemateri": "",
+      "tanggal": "2025-11-17",
+      "durasi": "",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "short"
+    },
+    {
+      "id": "Yq4T_8kbKeI",
+      "judul": "Yang Tersia-siakan - Ndan Dedi, M. SH",
+      "pemateri": "",
+      "tanggal": "2025-11-14",
+      "durasi": "",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "short"
+    },
+    {
+      "id": "JEZonRZKVeI",
+      "judul": "Cuplikan Kajian Prof. Dr. Moh. Sholeh",
+      "pemateri": "",
+      "tanggal": "2025-11-01",
+      "durasi": "",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "short"
+    },
+    {
+      "id": "O_whynFd4cg",
+      "judul": "Meningkatkan Maqom Spiritual dengan Riyadhoh",
+      "pemateri": "",
+      "tanggal": "2025-11-01",
+      "durasi": "",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "short"
+    },
+    {
+      "id": "UZs1s5f3mL8",
+      "judul": "Bagaimana Menggapai Puncak Maqam Spiritual",
+      "pemateri": "",
+      "tanggal": "2025-11-01",
+      "durasi": "",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "short"
+    },
+    {
+      "id": "VxCaBL0lTW0",
+      "judul": "Cuplikan Kajian Ahad Pagi, 19 Oktober 2025",
+      "pemateri": "",
+      "tanggal": "2025-10-18",
+      "durasi": "",
+      "tema": "Umum",
+      "jenis": "short"
+    },
+    {
+      "id": "gqe1oPFVD4k",
+      "judul": "Cuplikan Kajian Ahad Pagi IKADI Nganjuk",
+      "pemateri": "",
+      "tanggal": "2025-10-18",
+      "durasi": "",
+      "tema": "Umum",
+      "jenis": "short"
+    },
+    {
+      "id": "ByqtUCPVPXI",
+      "judul": "Cuplikan Kajian Ahad Pagi IKADI Nganjuk",
+      "pemateri": "",
+      "tanggal": "2025-10-18",
+      "durasi": "",
+      "tema": "Umum",
+      "jenis": "short"
+    },
+    {
+      "id": "3ScvRtb_S80",
+      "judul": "Cuplikan Kajian Ahad Pagi, 19 Oktober 2025",
+      "pemateri": "",
+      "tanggal": "2025-10-18",
+      "durasi": "",
+      "tema": "Umum",
+      "jenis": "short"
+    },
+    {
+      "id": "raPINqNwhws",
+      "judul": "Jangan Remehkan Mereka",
+      "pemateri": "",
+      "tanggal": "2025-10-04",
+      "durasi": "",
+      "tema": "Akhlak & Tazkiyah",
+      "jenis": "short"
+    },
+    {
+      "id": "P4ljB_EOmns",
+      "judul": "Cuplikan Kajian Ahad Pagi, 5 Oktober 2025",
+      "pemateri": "",
+      "tanggal": "2025-10-04",
+      "durasi": "",
+      "tema": "Umum",
+      "jenis": "short"
+    },
+    {
+      "id": "qSD7NlErTEs",
+      "judul": "Cuplikan Kajian Ahad Pagi, 6 September 2025",
+      "pemateri": "",
+      "tanggal": "2025-09-06",
+      "durasi": "",
+      "tema": "Umum",
+      "jenis": "short"
+    },
+    {
+      "id": "q5AqlRxlYNo",
+      "judul": "Bulan Rajab Waktunya Menanam",
+      "pemateri": "",
+      "tanggal": "2025-01-27",
+      "durasi": "",
+      "tema": "Ramadhan",
+      "jenis": "short"
+    },
+    {
+      "id": "aQafCDvZgSU",
+      "judul": "Cuplikan Kajian Ahad Pagi, 18 Januari 2025",
+      "pemateri": "",
+      "tanggal": "2025-01-17",
+      "durasi": "",
+      "tema": "Umum",
+      "jenis": "short"
+    }
+  ]
+}
