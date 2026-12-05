@@ -1062,18 +1062,922 @@
 </template>
 
 <script>
-  /* Hanya stub — logika diisi logic-engineer.
-     Daftar data-action yang dikirim lewat onAction(event):
-       select-menu (data-menu) · logout · save · reload-content · dismiss-toast
-       add-item (data-list-path) · toggle-row · move-up · move-down · delete-row
-       pick-photo · remove-photo
-       video-filter (data-filter) · video-more · video-fetch · video-add · video-reset
-       confirm-delete · cancel-delete */
-  function onLoginSubmit(event) { event.preventDefault(); }
-  function onConfirmSubmit(event) { event.preventDefault(); }
-  function onAction(event) {}
-  function onFieldInput(event) {}
-  function onFieldChange(event) {}
+'use strict';
+/* =====================================================================
+   Admin CMS IKADI Nganjuk — logika.
+   Semua teks pengguna dimasukkan lewat textContent / value (tidak pernah innerHTML).
+   Alur: GET /api/content -> edit salinan kerja -> PUT /api/content {content, sha}.
+   ===================================================================== */
+
+/* ---------- utilitas ---------- */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const clone = v => JSON.parse(JSON.stringify(v));
+const stable = v => Array.isArray(v) ? '[' + v.map(stable).join(',') + ']'
+  : (v && typeof v === 'object') ? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}'
+  : JSON.stringify(v);
+const fold = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const oneLine = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const fmtTgl = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? `${+m[3]} ${BULAN[+m[2] - 1]} ${m[1]}` : ''; };
+
+function parsePath(p) {                       // "video[3].judul" -> ['video', 3, 'judul']
+  const t = [];
+  String(p).replace(/([^.\[\]]+)|\[(\d+)\]/g, (m, a, b) => { t.push(a !== undefined ? a : +b); return m; });
+  return t;
+}
+const getAt = (o, p) => parsePath(p).reduce((a, k) => (a == null ? undefined : a[k]), o);
+function setAt(o, p, v) {
+  const t = parsePath(p), last = t.pop();
+  t.reduce((a, k) => a[k], o)[last] = v;
+}
+
+/* ---------- konstanta ---------- */
+const PAGE = 20;
+const MENUS = ['umum', 'beranda', 'statistik', 'program', 'jadwal', 'kegiatan', 'pengurus', 'video'];
+const MENU_KEYS = { umum: ['umum'], beranda: ['beranda', 'tentang'], statistik: ['statistik'], program: ['program'], jadwal: ['jadwal'], kegiatan: ['kegiatan'], pengurus: ['pengurus'], video: ['video'] };
+const KEY_MENU = { umum: 'umum', beranda: 'beranda', tentang: 'beranda', statistik: 'statistik', program: 'program', jadwal: 'jadwal', kegiatan: 'kegiatan', pengurus: 'pengurus', video: 'video' };
+const LISTS = ['tentang.paragraf', 'tentang.misi', 'statistik', 'program', 'jadwal.items', 'kegiatan', 'pengurus', 'video'];
+const DEFAULT_CONFLICT = 'Konten sudah diubah orang lain. Muat ulang untuk melihat versi terbaru.';
+const NET_ERR = 'Tidak dapat terhubung ke server. Periksa koneksi Anda lalu coba lagi.';
+const DEFAULT_ITEM = {
+  'tentang.paragraf': () => '',
+  'tentang.misi': () => '',
+  statistik: () => ({ angka: '', label: '' }),
+  program: () => ({ ikon: 'kajian', judul: '', deskripsi: '' }),
+  'jadwal.items': () => ({ waktu: '', tema: '', pemateri: '', tempat: '', jenis: 'Umum' }),
+  kegiatan: () => ({ judul: '', tanggal: '', ringkasan: '', foto: '' }),
+  pengurus: () => ({ nama: '', jabatan: '', foto: '' }),
+};
+
+/* ---------- state ---------- */
+const S = {
+  content: null, original: null, origStr: {}, sha: null, nama: '',
+  menu: 'umum', uids: {}, open: new Set(), uidSeq: 0,
+  videoFilter: 'all', videoQuery: '', videoLimit: PAGE,
+  saving: false, pendingSave: false, uploading: 0, pendingDelete: null,
+  newVideoId: '', autoJudul: '', fetchSeq: 0,
+};
+const previewByPath = new Map();              // path foto hasil unggah -> blob URL lokal (belum live sebelum deploy)
+const timers = {};
+const debounce = (key, fn, ms) => { clearTimeout(timers[key]); timers[key] = setTimeout(fn, ms); };
+
+/* ---------- API ---------- */
+async function api(method, url, body) {
+  const opt = { method, credentials: 'same-origin', headers: {} };
+  if (body !== undefined) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+  const res = await fetch(url, opt);
+  let data = null;
+  try { data = await res.json(); } catch (e) { /* tubuh kosong / bukan JSON */ }
+  return { status: res.status, ok: res.ok, data };
+}
+const errText = (r, fallback) => (r && r.data && r.data.error) ? r.data.error : `${fallback} (kode ${r ? r.status : '?'}).`;
+
+/* ---------- tampilan umum ---------- */
+function showView(name) {
+  ['loading', 'login', 'app'].forEach(k => { $('#view-' + k).hidden = k !== name; });
+}
+function setReady(on) {                       // false = belum ada konten (mis. gagal memuat)
+  $$('[data-panel]').forEach(p => { if (!on) p.hidden = true; });
+  $('#menu').inert = !on;
+  $('#savebar').hidden = !on;
+}
+function setBusy(btn, on) {
+  if (!btn) return;
+  const l = $('[data-label]', btn);
+  if (on) {
+    if (l && btn.dataset.idleLabel === undefined) btn.dataset.idleLabel = l.textContent;
+    if (l && btn.dataset.busyLabel) l.textContent = btn.dataset.busyLabel;
+    btn.classList.add('is-busy'); btn.setAttribute('aria-busy', 'true');
+  } else {
+    if (l && btn.dataset.idleLabel !== undefined) { l.textContent = btn.dataset.idleLabel; delete btn.dataset.idleLabel; }
+    btn.classList.remove('is-busy'); btn.removeAttribute('aria-busy');
+  }
+}
+function toast(msg, kind = 'success') {
+  const host = $('#toasts'), t = $('#toast-template').content.firstElementChild.cloneNode(true);
+  t.dataset.kind = kind;
+  $('[data-toast-text]', t).textContent = msg;
+  host.appendChild(t);
+  while (host.children.length > 3) host.firstElementChild.remove();
+  setTimeout(() => t.remove(), kind === 'error' ? 9000 : 6000);
+}
+function showBanner(kind, text) {
+  const b = $('#banner');
+  b.dataset.kind = kind;
+  $('[data-banner-text]', b).textContent = text || DEFAULT_CONFLICT;
+  b.hidden = false;
+  b.scrollIntoView({ block: 'nearest' });
+}
+function hideBanner() { $('#banner').hidden = true; }
+
+function selectMenu(menu, focus) {
+  if (!MENUS.includes(menu)) menu = 'umum';
+  S.menu = menu;
+  $$('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== menu; });
+  $$('#menu [data-menu]').forEach(b => {
+    if (b.dataset.menu === menu) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  if (focus) window.scrollTo(0, 0);            // fokus tetap di tombol menu agar navigasi keyboard tidak melompat
+}
+
+/* ---------- dirty ---------- */
+function snapshot(snap) {
+  S.original = snap; S.origStr = {};
+  Object.keys(snap).forEach(k => { S.origStr[k] = stable(snap[k]); });
+}
+function dirtyMenus() {
+  if (!S.content) return [];
+  return MENUS.filter(m => MENU_KEYS[m].some(k => stable(S.content[k]) !== S.origStr[k]));
+}
+function updateDirty() {
+  const d = dirtyMenus();
+  MENUS.forEach(m => { const dot = $(`[data-dirty="${m}"]`); if (dot) dot.hidden = !d.includes(m); });
+  $('#save-status').textContent = d.length ? `Ada perubahan di ${d.length} menu` : 'Belum ada perubahan';
+  $('#savebar').classList.toggle('has-changes', d.length > 0);
+  $('#btn-save').disabled = d.length === 0;
+}
+window.addEventListener('beforeunload', e => {
+  if (dirtyMenus().length || S.uploading) { e.preventDefault(); e.returnValue = ''; }
+});
+
+/* ---------- login / sesi ---------- */
+function goLogin(msg) {
+  showView('login');
+  $('#login-error').textContent = msg || '';
+  const nama = $('#login-nama');
+  if (S.nama && !nama.value) nama.value = S.nama;
+  $('#login-password').value = '';
+  (nama.value ? $('#login-password') : nama).focus();
+}
+async function onLoginSubmit(event) {
+  event.preventDefault();
+  const errBox = $('#login-error'), nama = $('#login-nama'), pw = $('#login-password'), btn = $('#login-submit');
+  if (btn.disabled) return;
+  errBox.textContent = '';
+  if (!nama.value.trim()) { errBox.textContent = 'Nama editor wajib diisi.'; nama.focus(); return; }
+  if (!pw.value) { errBox.textContent = 'Password wajib diisi.'; pw.focus(); return; }
+  btn.disabled = true; setBusy(btn, true);
+  try {
+    const r = await api('POST', '/api/login', { nama: nama.value.trim(), password: pw.value });
+    if (r.status === 200) {
+      S.nama = (r.data && r.data.nama) || nama.value.trim();
+      pw.value = '';
+      if (S.content) {                        // sesi habis saat mengedit: perubahan masih ada di memori
+        showView('app'); setReady(true);
+        $('#editor-name').textContent = S.nama;
+        selectMenu(S.menu);
+        if (S.pendingSave) { S.pendingSave = false; save(); }
+      } else {
+        showView('loading');
+        handleLoaded(await fetchContent());
+      }
+    } else {
+      errBox.textContent = errText(r, 'Gagal masuk');
+      pw.focus(); pw.select();
+    }
+  } catch (e) {
+    errBox.textContent = NET_ERR;
+  } finally {
+    btn.disabled = false; setBusy(btn, false);
+  }
+}
+async function logout() {
+  if (dirtyMenus().length && !confirm('Ada perubahan yang belum disimpan dan akan hilang bila Anda keluar. Tetap keluar?')) return;
+  const btn = $('#btn-logout'); btn.disabled = true;
+  try { await api('POST', '/api/logout'); } catch (e) { /* tetap keluar di sisi klien */ }
+  btn.disabled = false;
+  S.content = null; S.original = null; S.origStr = {}; S.sha = null; S.pendingSave = false;
+  previewByPath.forEach(u => URL.revokeObjectURL(u)); previewByPath.clear();
+  $('#login-nama').value = S.nama; S.nama = '';
+  goLogin('');
+}
+
+/* ---------- muat konten ---------- */
+async function fetchContent() {
+  try { return await api('GET', '/api/content'); }
+  catch (e) { return { status: 0, ok: false, data: null, netError: true }; }
+}
+function handleLoaded(r) {
+  if (r.status === 401) { goLogin(S.content ? 'Sesi berakhir. Masuk lagi; perubahan Anda belum hilang.' : ''); return false; }
+  if (r.status === 200 && r.data && r.data.content) { enterApp(r.data); return true; }
+  showView('app');
+  if (!S.content) setReady(false);
+  showBanner('error', r.netError ? NET_ERR : errText(r, 'Gagal memuat konten'));
+  return false;
+}
+async function reloadContent() {
+  if (dirtyMenus().length && !confirm('Memuat ulang akan membuang perubahan Anda yang belum disimpan. Lanjutkan?')) return;
+  const btn = $('[data-action="reload-content"]'); btn.disabled = true;
+  try {
+    const r = await fetchContent();
+    if (handleLoaded(r)) toast('Konten dimuat ulang dari versi terbaru.');
+  } finally { btn.disabled = false; }
+}
+async function startup() {
+  showView('loading');
+  handleLoaded(await fetchContent());
+}
+
+function enterApp(data) {
+  S.content = data.content; S.sha = data.sha; S.nama = data.nama || S.nama;
+  snapshot(clone(S.content));
+  S.uids = {}; S.open = new Set();
+  LISTS.forEach(p => { S.uids[p] = getList(p).map(() => ++S.uidSeq); });
+  S.videoFilter = 'all'; S.videoQuery = ''; S.videoLimit = PAGE; S.pendingSave = false;
+  $('#video-search').value = '';
+  $$('[data-action="video-filter"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === 'all')));
+  showView('app'); setReady(true); hideBanner();
+  $('#editor-name').textContent = S.nama;
+  $$('[data-path]').forEach(el => { const v = getAt(S.content, el.dataset.path); el.value = typeof v === 'string' ? v : ''; });
+  LISTS.forEach(p => renderList(p));
+  resetNewVideo();
+  clearAllErrors();
+  checkSorot();
+  selectMenu(S.menu === undefined ? 'umum' : S.menu);
+  updateDirty();
+}
+
+/* ---------- daftar (list) ---------- */
+const getList = path => { const a = S.content ? getAt(S.content, path) : null; return Array.isArray(a) ? a : []; };
+const listBox = path => $$('[data-list]').find(b => b.dataset.list === path);
+const listTpl = path => $$('template[data-template]').find(t => t.dataset.template === path);
+const rowOf = (path, uid) => $$('[data-row]', listBox(path)).find(r => r.dataset.uid === String(uid));
+const indexOfUid = (path, uid) => S.uids[path].indexOf(Number(uid));
+
+function summaryOf(path, it) {
+  switch (path) {
+    case 'tentang.paragraf': case 'tentang.misi': return { title: oneLine(it).slice(0, 140), meta: '' };
+    case 'statistik': return { title: [oneLine(it.angka), oneLine(it.label)].filter(Boolean).join(' · '), meta: '' };
+    case 'program': return { title: oneLine(it.judul), meta: oneLine(it.deskripsi).slice(0, 100) };
+    case 'jadwal.items': return { title: oneLine(it.tema), meta: [oneLine(it.waktu), oneLine(it.pemateri)].filter(Boolean).join(' · ') };
+    case 'kegiatan': return { title: oneLine(it.judul), meta: fmtTgl(it.tanggal) };
+    case 'pengurus': return { title: oneLine(it.nama), meta: oneLine(it.jabatan) };
+    case 'video': return { title: oneLine(it.judul), meta: [it.jenis === 'short' ? 'Short' : 'Kajian', fmtTgl(it.tanggal), oneLine(it.pemateri)].filter(Boolean).join(' · ') };
+  }
+  return { title: '', meta: '' };
+}
+function updateRow(path, row) {
+  const i = indexOfUid(path, row.dataset.uid);
+  if (i < 0) return;
+  const s = summaryOf(path, getList(path)[i]);
+  $('[data-summary-title]', row).textContent = s.title;
+  $('[data-summary-meta]', row).textContent = s.meta;
+  const name = s.title || '(belum diisi)';
+  const set = (act, label) => { const b = $(`[data-action="${act}"]`, row); if (b) b.setAttribute('aria-label', `${label}: ${name}`); };
+  set('move-up', 'Naik'); set('move-down', 'Turun'); set('delete-row', 'Hapus');
+}
+function createRow(path, i, tpl) {
+  const item = getList(path)[i], uid = S.uids[path][i];
+  const row = tpl.content.querySelector('[data-row]').cloneNode(true);
+  row.dataset.uid = uid;
+  $$('[data-field]', row).forEach(el => {
+    const f = el.dataset.field;
+    if (el.type === 'radio') { el.name = 'ikon-' + uid; el.checked = el.value === item[f]; return; }
+    const v = f === '.' ? item : item[f];
+    el.value = v == null ? '' : v;
+  });
+  const photo = $('[data-photo]', row);
+  if (photo) renderPhoto(photo, item.foto);
+  if (path === 'video') {
+    const th = $('[data-summary-thumb]', row);
+    if (th && item.id) th.src = `https://i.ytimg.com/vi/${encodeURIComponent(item.id)}/mqdefault.jpg`;
+  }
+  if (S.open.has(uid)) setRowOpen(row, true);
+  updateRow(path, row);
+  return row;
+}
+function setRowOpen(row, open) {
+  const uid = Number(row.dataset.uid);
+  $('.row-body', row).hidden = !open;
+  $('[data-action="toggle-row"]', row).setAttribute('aria-expanded', String(open));
+  if (open) S.open.add(uid); else S.open.delete(uid);
+}
+function renderList(path) {
+  const box = listBox(path), tpl = listTpl(path);
+  if (!box || !tpl) return;
+  const idx = path === 'video' ? videoMatches().slice(0, S.videoLimit) : getList(path).map((_, i) => i);
+  const frag = document.createDocumentFragment();
+  idx.forEach(i => frag.appendChild(createRow(path, i, tpl)));
+  box.replaceChildren(frag);                   // kosong total bila tak ada baris (CSS :empty memunculkan keadaan kosong)
+  afterList(path);
+}
+function afterList(path) {
+  const box = listBox(path), rows = Array.from(box.children);
+  rows.forEach((r, i) => {
+    const up = $('[data-action="move-up"]', r), dn = $('[data-action="move-down"]', r);
+    if (i === 0) up.setAttribute('aria-disabled', 'true'); else up.removeAttribute('aria-disabled');
+    if (i === rows.length - 1) dn.setAttribute('aria-disabled', 'true'); else dn.removeAttribute('aria-disabled');
+  });
+  if (path === 'statistik') {
+    const b = $('[data-limit-button]'); if (b) b.disabled = getList(path).length >= Number(box.dataset.max);
+  }
+  if (path === 'video') { videoMeta(); rebuildTemaList(); }
+}
+function addItem(path) {
+  if (path === 'video') { $('#v-new-url').focus(); return; }
+  const box = listBox(path), arr = getList(path), max = Number(box.dataset.max);
+  if (arr.length >= max) { toast(`Maksimal ${max} ${box.dataset.itemLabel}.`, 'error'); return; }
+  arr.push(DEFAULT_ITEM[path]());
+  const uid = ++S.uidSeq; S.uids[path].push(uid); S.open.add(uid);
+  renderList(path); updateDirty();
+  const row = rowOf(path, uid);
+  const first = $('[data-field]:not([readonly])', row);
+  if (first) first.focus();
+}
+function moveRow(path, uid, dir) {
+  const arr = getList(path), uids = S.uids[path], i = indexOfUid(path, uid);
+  let j;
+  if (path === 'video') {                      // tukar dengan tetangga yang tampil (daftar bisa tersaring)
+    const vis = videoMatches().slice(0, S.videoLimit), pos = vis.indexOf(i);
+    if (pos < 0 || vis[pos + dir] === undefined) return;
+    j = vis[pos + dir];
+  } else j = i + dir;
+  if (j < 0 || j >= arr.length) return;
+  [arr[i], arr[j]] = [arr[j], arr[i]];
+  [uids[i], uids[j]] = [uids[j], uids[i]];
+  renderList(path); updateDirty();
+  const b = $(`[data-action="${dir < 0 ? 'move-up' : 'move-down'}"]`, rowOf(path, uid));
+  if (b) { b.focus(); b.scrollIntoView({ block: 'nearest' }); }
+}
+function openDelete(path, uid, trigger) {
+  const row = rowOf(path, uid), box = listBox(path);
+  S.pendingDelete = { path, uid: Number(uid), trigger };
+  $('[data-confirm-kind]').textContent = box.dataset.itemLabel;
+  $('[data-confirm-name]').textContent = $('[data-summary-title]', row).textContent || '(belum diisi)';
+  $('#confirm-delete').showModal();
+}
+function confirmDelete() {
+  const p = S.pendingDelete;
+  S.pendingDelete = null;
+  $('#confirm-delete').close();
+  if (!p) return;
+  const i = indexOfUid(p.path, p.uid);
+  if (i < 0) return;
+  getList(p.path).splice(i, 1); S.uids[p.path].splice(i, 1); S.open.delete(p.uid);
+  renderList(p.path); updateDirty();
+  const box = listBox(p.path), rows = Array.from(box.children);
+  let target;
+  if (p.path === 'video') {                    // fokus ke baris di posisi yang sama pada daftar tampil
+    const vis = videoMatches().slice(0, S.videoLimit);
+    const pos = Math.min(vis.findIndex(v => v >= i) < 0 ? rows.length - 1 : vis.findIndex(v => v >= i), rows.length - 1);
+    target = rows[pos];
+  } else target = rows[Math.min(i, rows.length - 1)];
+  if (target) $('[data-action="toggle-row"]', target).focus();
+  else { const add = $(`[data-empty-for="${p.path}"] button`) ; if (add && !add.closest('[hidden]')) add.focus(); else $('#main').focus(); }
+  toast('Dihapus dari daftar. Simpan & Terbitkan untuk menerapkan.');
+}
+function onConfirmSubmit(event) { event.preventDefault(); confirmDelete(); }
+$('#confirm-delete').addEventListener('close', () => {
+  const p = S.pendingDelete; S.pendingDelete = null;   // dibatalkan (Esc / Batal): fokus kembali ke tombol Hapus
+  if (p && p.trigger && p.trigger.isConnected) p.trigger.focus();
+});
+
+/* ---------- binding field ---------- */
+function clearFieldError(el) {
+  if (el.matches('[data-path]')) {
+    const slot = $$('[data-error-for]').find(s => s.dataset.errorFor === el.dataset.path);
+    if (slot) slot.textContent = '';
+    el.removeAttribute('aria-invalid');
+    return;
+  }
+  const row = el.closest('[data-row]');
+  if (!row) return;
+  const f = el.dataset.field;
+  const slot = $$('[data-error-for-field]', row).find(s => s.dataset.errorForField === f);
+  if (slot) slot.textContent = '';
+  el.removeAttribute('aria-invalid');
+  if (!$$('[data-error-for-field]', row).some(s => s.textContent) && !$('[data-row-error]', row).textContent) row.classList.remove('has-error');
+}
+function checkSorot() {
+  const b = S.content && S.content.beranda;
+  const slot = $$('[data-error-for]').find(s => s.dataset.errorFor === 'beranda.judulSorot');
+  const ctl = $$('[data-path]').find(c => c.dataset.path === 'beranda.judulSorot');
+  if (!b || !slot || !ctl) return;
+  const bad = b.judulSorot && !String(b.judul).includes(b.judulSorot);
+  slot.textContent = bad ? 'Kata ini tidak ditemukan di Judul, jadi tidak akan disorot. Samakan dengan tulisan di Judul.' : '';
+  if (bad) ctl.setAttribute('aria-invalid', 'true'); else ctl.removeAttribute('aria-invalid');
+}
+function handleField(el) {
+  if (!S.content) return;
+  if (el.matches('[data-path]')) {
+    setAt(S.content, el.dataset.path, el.value);
+    clearFieldError(el);
+    if (el.dataset.path === 'beranda.judul' || el.dataset.path === 'beranda.judulSorot') checkSorot();
+    updateDirty();
+    return;
+  }
+  const row = el.closest('[data-row]'), box = el.closest('[data-list]');
+  if (!row || !box || !el.matches('[data-field]')) return;
+  if (el.type === 'radio' && !el.checked) return;
+  const path = box.dataset.list, i = indexOfUid(path, row.dataset.uid), f = el.dataset.field;
+  if (i < 0) return;
+  const arr = getList(path);
+  if (f === '.') arr[i] = el.value; else arr[i][f] = el.value;
+  if (el.type === 'radio') { const fs = el.closest('fieldset'); if (fs) $$('[data-error-for-field]', row).forEach(s => { if (s.dataset.errorForField === 'ikon') s.textContent = ''; }); }
+  clearFieldError(el);
+  updateRow(path, row);
+  updateDirty();
+}
+function onFieldInput(event) {
+  const el = event.target;
+  if (el.matches('[data-video-search]')) {
+    debounce('vsearch', () => { S.videoQuery = el.value; S.videoLimit = PAGE; renderList('video'); }, 150);
+    return;
+  }
+  if (el.matches('[data-new]')) { onNewVideoInput(el); return; }
+  if (el.matches('[data-photo-input]')) return;
+  handleField(el);
+}
+function onFieldChange(event) {
+  const el = event.target;
+  if (el.matches('[data-photo-input]')) { handlePhotoFile(el); return; }
+  if (el.matches('[data-video-search]') || el.matches('[data-new]')) return;
+  handleField(el);
+  if (el.matches('[data-field="tema"]') && el.closest('[data-list="video"]')) rebuildTemaList();
+}
+
+/* ---------- foto ---------- */
+function renderPhoto(box, value) {
+  const img = $('[data-photo-img]', box);
+  if (value) { img.src = previewByPath.get(value) || value; box.classList.add('has-photo'); }
+  else { img.removeAttribute('src'); box.classList.remove('has-photo'); }
+}
+function setFieldErrorIn(row, field, msg) {
+  const slot = $$('[data-error-for-field]', row).find(s => s.dataset.errorForField === field);
+  if (slot) slot.textContent = msg;
+  if (msg) row.classList.add('has-error');
+}
+const MAX_SIDE = 1600, QUALITY = 0.82, MAX_BYTES = 3 * 1024 * 1024;
+async function decodeImage(file) {
+  if (window.createImageBitmap) {
+    try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { /* coba cara lain */ }
+    try { return await createImageBitmap(file); } catch (e) { /* coba <img> */ }
+  }
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { URL.revokeObjectURL(u); res(im); };
+    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('decode')); };
+    im.src = u;
+  });
+}
+const canvasBlob = (c, type, q) => new Promise(res => c.toBlob(res, type, q));
+async function resizeImage(file) {
+  const img = await decodeImage(file);
+  const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
+  if (!w0 || !h0) throw new Error('decode');
+  let scale = Math.min(1, MAX_SIDE / Math.max(w0, h0)), q = QUALITY;
+  try {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const w = Math.max(1, Math.round(w0 * scale)), h = Math.max(1, Math.round(h0 * scale));
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const ctx = c.getContext('2d'); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(img, 0, 0, w, h);
+      let blob = await canvasBlob(c, 'image/webp', q), type = 'image/webp', ext = 'webp';
+      if (!blob || blob.type !== 'image/webp') {         // peramban tak bisa menyandikan WebP: pakai JPEG berlatar putih
+        const c2 = document.createElement('canvas'); c2.width = w; c2.height = h;
+        const x2 = c2.getContext('2d'); x2.fillStyle = '#fff'; x2.fillRect(0, 0, w, h); x2.imageSmoothingQuality = 'high'; x2.drawImage(img, 0, 0, w, h);
+        blob = await canvasBlob(c2, 'image/jpeg', q); type = 'image/jpeg'; ext = 'jpg';
+      }
+      if (blob && blob.size <= MAX_BYTES) return { blob, type, ext };
+      scale *= 0.8; q = Math.max(0.6, q - 0.08);
+    }
+  } finally { if (img.close) img.close(); }
+  throw new Error('toolarge');
+}
+function blobToBase64(blob) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => res(String(fr.result).replace(/^data:[^,]*,/, ''));
+    fr.onerror = () => rej(fr.error);
+    fr.readAsDataURL(blob);
+  });
+}
+async function handlePhotoFile(input) {
+  const file = input.files && input.files[0];
+  input.value = '';
+  if (!file) return;
+  const row = input.closest('[data-row]'), box = input.closest('[data-photo]'), list = input.closest('[data-list]').dataset.list;
+  const uid = row.dataset.uid;
+  setFieldErrorIn(row, 'foto', '');
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    setFieldErrorIn(row, 'foto', 'Format foto harus JPG, PNG, atau WebP.'); return;
+  }
+  box.classList.add('is-uploading'); S.uploading++;
+  const fail = msg => { const r = rowOf(list, uid); if (r) setFieldErrorIn(r, 'foto', msg); };
+  try {
+    const { blob, type, ext } = await resizeImage(file);
+    const base = fold(file.name.replace(/\.[^.]+$/, '')).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'foto';
+    const r = await api('POST', '/api/upload', { filename: `${base}.${ext}`, contentType: type, dataBase64: await blobToBase64(blob) });
+    if (r.status === 200 && r.data && r.data.path) {
+      previewByPath.set(r.data.path, URL.createObjectURL(blob));
+      const i = indexOfUid(list, uid);
+      if (i >= 0) {
+        getList(list)[i].foto = r.data.path;
+        const cur = rowOf(list, uid);
+        if (cur) { renderPhoto($('[data-photo]', cur), r.data.path); setFieldErrorIn(cur, 'foto', ''); }
+        updateDirty();
+        toast('Foto terunggah. Foto tampil di situs setelah Simpan & Terbitkan dan deploy selesai.');
+      }
+    } else if (r.status === 401) {
+      goLogin('Sesi berakhir. Masuk lagi, lalu pilih ulang fotonya.');
+    } else if (r.status === 413) fail('Foto terlalu besar (maksimal 3 MB). Pilih foto lain yang lebih kecil.');
+    else if (r.status === 415) fail('Format foto tidak didukung. Gunakan JPG, PNG, atau WebP.');
+    else fail(errText(r, 'Gagal mengunggah foto'));
+  } catch (e) {
+    if (e && e.message === 'decode') fail('Foto tidak dapat dibaca. Pastikan file berupa gambar yang valid.');
+    else if (e && e.message === 'toolarge') fail('Foto tetap terlalu besar setelah dikecilkan. Pilih foto lain.');
+    else fail('Gagal mengunggah foto. Periksa koneksi lalu coba lagi.');
+  } finally {
+    box.classList.remove('is-uploading'); S.uploading--;
+  }
+}
+function removePhoto(row) {
+  const box = row.closest('[data-list]'), path = box.dataset.list, i = indexOfUid(path, row.dataset.uid);
+  if (i < 0) return;
+  getList(path)[i].foto = '';
+  renderPhoto($('[data-photo]', row), '');
+  setFieldErrorIn(row, 'foto', '');
+  updateDirty();
+  $('[data-action="pick-photo"]', row).focus();
+}
+
+/* ---------- video ---------- */
+const ytId = u => {
+  if (!u) return '';
+  const m = String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);
+  return m ? m[1] : (/^[\w-]{11}$/.test(u) ? u : '');
+};
+function videoMatches() {
+  const q = fold(S.videoQuery.trim());
+  const out = [];
+  getList('video').forEach((v, i) => {
+    if (S.videoFilter !== 'all' && v.jenis !== S.videoFilter) return;
+    if (q && !fold([v.judul, v.pemateri, v.tema].join(' ')).includes(q)) return;
+    out.push(i);
+  });
+  return out;
+}
+function videoMeta() {
+  const total = getList('video').length, m = videoMatches();
+  const filtered = S.videoFilter !== 'all' || S.videoQuery.trim() !== '';
+  $('#video-count').textContent = filtered ? `${m.length} dari ${total} video` : `${total} video`;
+  $('#video-noresult').hidden = !(total > 0 && m.length === 0);
+  $('#video-more').hidden = Math.min(S.videoLimit, m.length) >= m.length;
+  const empty = $('[data-empty-for="video"]'); if (empty) empty.hidden = total > 0;
+}
+function rebuildTemaList() {
+  const set = new Set(getList('video').map(v => (v.tema || '').trim()).filter(Boolean));
+  $('#tema-list').replaceChildren(...[...set].sort((a, b) => a.localeCompare(b, 'id')).map(t => { const o = document.createElement('option'); o.value = t; return o; }));
+}
+function showMoreVideos() {
+  const m = videoMatches(), from = Math.min(S.videoLimit, m.length), tpl = listTpl('video'), box = listBox('video');
+  S.videoLimit += PAGE;
+  const first = m.slice(from, S.videoLimit).map(i => { const r = createRow('video', i, tpl); box.appendChild(r); return r; })[0];
+  afterList('video');
+  if (first) $('[data-action="toggle-row"]', first).focus();
+}
+function setVideoFilter(f) {
+  S.videoFilter = f; S.videoLimit = PAGE;
+  $$('[data-action="video-filter"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === f)));
+  renderList('video');
+}
+
+/* -- form tambah video -- */
+const newEl = f => $$('[data-new]').find(e => e.dataset.new === f);
+const newErrSlot = f => $$('[data-error-for]').find(e => e.dataset.errorFor === 'new.video.' + f);
+function setNewErr(f, msg) {
+  const s = newErrSlot(f), c = newEl(f);
+  if (s) s.textContent = msg || '';
+  if (c) { if (msg) c.setAttribute('aria-invalid', 'true'); else c.removeAttribute('aria-invalid'); }
+}
+function setNewState(state, status, title) {
+  const box = $('#video-add');
+  box.dataset.state = state;
+  if (status !== undefined) $('[data-preview-status]', box).textContent = status;
+  if (title !== undefined) $('[data-preview-title]', box).textContent = title;
+}
+function resetNewVideo() {
+  $$('[data-new]').forEach(e => { e.value = e.dataset.new === 'jenis' ? 'kajian' : ''; e.removeAttribute('aria-invalid'); });
+  $$('[data-error-for^="new.video."]').forEach(s => { s.textContent = ''; });
+  const th = $('[data-preview-thumb]'); th.removeAttribute('src');
+  S.newVideoId = ''; S.autoJudul = ''; S.fetchSeq++;
+  setNewState('idle', '', '');
+  setBusy($('[data-action="video-fetch"]'), false);
+}
+function onNewVideoInput(el) {
+  setNewErr(el.dataset.new, '');
+  if (el.dataset.new !== 'url') return;
+  const id = ytId(el.value.trim());
+  if (id && /youtu/i.test(el.value) && id !== S.newVideoId) debounce('vauto', () => fetchVideoInfo(), 500);
+}
+const dupVideo = id => getList('video').findIndex(v => v.id === id);
+async function fetchVideoInfo() {
+  const urlEl = newEl('url'), url = urlEl.value.trim();
+  setNewErr('url', '');
+  if (!url) { setNewErr('url', 'Tempel link YouTube terlebih dulu.'); urlEl.focus(); return; }
+  const id = ytId(url);
+  if (!id) { setNewErr('url', 'Link tidak dikenali. Gunakan link watch, youtu.be, atau Shorts.'); urlEl.focus(); return; }
+  const d = dupVideo(id);
+  if (d >= 0) { setNewErr('url', `Video ini sudah ada di daftar: “${oneLine(getList('video')[d].judul)}”.`); urlEl.focus(); return; }
+  const seq = ++S.fetchSeq, btn = $('[data-action="video-fetch"]');
+  S.newVideoId = id;
+  if (/\/shorts\//.test(url)) newEl('jenis').value = 'short';
+  $('[data-preview-thumb]').src = `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
+  setNewState('fetching', 'Mengambil data video…', '');
+  setBusy(btn, true);
+  try {
+    const res = await fetch('https://www.youtube.com/oembed?url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id) + '&format=json');
+    if (seq !== S.fetchSeq) return;
+    if (!res.ok) throw new Error('http ' + res.status);
+    const info = await res.json();
+    if (seq !== S.fetchSeq) return;
+    const judulEl = newEl('judul'), title = String(info.title || '');
+    if (title && (!judulEl.value.trim() || judulEl.value === S.autoJudul)) { judulEl.value = title; S.autoJudul = title; setNewErr('judul', ''); }
+    setNewState('ready', 'Data video berhasil diambil. Periksa lalu lengkapi isian di bawah.', title);
+  } catch (e) {
+    if (seq !== S.fetchSeq) return;
+    setNewState('error', 'Data video tidak bisa diambil (video privat/tidak ditemukan atau koneksi bermasalah). Isi judul secara manual.', '');
+  } finally {
+    if (seq === S.fetchSeq) setBusy(btn, false);
+  }
+}
+function addVideo() {
+  ['url', 'judul', 'pemateri', 'tanggal', 'durasi', 'tema', 'jenis'].forEach(f => setNewErr(f, ''));
+  const url = newEl('url').value.trim(), id = ytId(url) || S.newVideoId;
+  let firstBad = null;
+  const bad = (f, msg) => { setNewErr(f, msg); if (!firstBad) firstBad = newEl(f); };
+  if (!id) bad('url', url ? 'Link tidak dikenali. Gunakan link watch, youtu.be, atau Shorts.' : 'Tempel link YouTube terlebih dulu.');
+  else if (dupVideo(id) >= 0) bad('url', `Video ini sudah ada di daftar: “${oneLine(getList('video')[dupVideo(id)].judul)}”.`);
+  const v = {
+    id, judul: newEl('judul').value.trim(), pemateri: newEl('pemateri').value.trim(), tanggal: newEl('tanggal').value,
+    durasi: newEl('durasi').value.trim(), tema: newEl('tema').value.trim(), jenis: newEl('jenis').value,
+  };
+  if (!v.judul) bad('judul', 'Judul wajib diisi.');
+  else if (v.judul.length > 200) bad('judul', 'Judul maksimal 200 karakter.');
+  if (v.tanggal && !validDate(v.tanggal)) bad('tanggal', 'Tanggal tidak valid.');
+  if (!/^(?:(?:\d{1,2}:)?\d{1,2}:\d{2})?$/.test(v.durasi)) bad('durasi', 'Durasi harus berformat m:ss atau h:mm:ss, atau dikosongkan.');
+  if (!['kajian', 'short'].includes(v.jenis)) bad('jenis', 'Pilih jenis video.');
+  if (firstBad) { firstBad.focus(); return; }
+  if (getList('video').length >= Number(listBox('video').dataset.max)) { toast('Jumlah video sudah mencapai batas maksimal.', 'error'); return; }
+  const uid = ++S.uidSeq;
+  getList('video').unshift(v); S.uids.video.unshift(uid);
+  S.videoQuery = ''; $('#video-search').value = '';
+  S.videoFilter = 'all'; $$('[data-action="video-filter"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === 'all')));
+  renderList('video'); updateDirty(); resetNewVideo();
+  const row = rowOf('video', uid);
+  if (row) { const t = $('[data-action="toggle-row"]', row); t.focus(); t.scrollIntoView({ block: 'center' }); }
+  toast('Video ditambahkan di urutan teratas. Simpan & Terbitkan untuk menerapkan.');
+}
+$('#v-new-url').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(timers.vauto); fetchVideoInfo(); } });
+
+/* ---------- validasi sisi klien (cermin api/_lib/schema.js) ---------- */
+const ICON_KEYS = ['kaderisasi', 'kajian', 'layanan', 'sosial', 'digital', 'remaja'];
+const sSpec = (label, o = {}) => ({ t: 'str', label, min: 0, max: 200, ...o });
+const rSpec = (label, max, o = {}) => sSpec(label, { min: 1, max, ...o });
+const oSpec = (label, fields) => ({ t: 'obj', label, fields });
+const aSpec = (label, of, o = {}) => ({ t: 'arr', label, of, max: 100, ...o });
+const FOTO_RE = /^(?:\/assets\/uploads\/\d{4}\/\d{2}\/[a-z0-9][a-z0-9-]*\.(?:jpg|png|webp))?$/;
+const fotoSpec = () => sSpec('Foto', { max: 200, re: FOTO_RE, reMsg: 'Foto tidak valid. Pilih ulang foto atau hapus foto.', single: true });
+const urlSpec = label => sSpec(label, { max: 300, fmt: 'url', single: true });
+const dateSpec = label => sSpec(label, { max: 10, fmt: 'date', single: true });
+const SPEC = oSpec('Konten', {
+  versi: { t: 'ver', label: 'Versi' },
+  umum: oSpec('Pengaturan umum', {
+    namaOrganisasi: rSpec('Nama organisasi', 120, { single: true }),
+    alamat: sSpec('Alamat', { max: 300 }),
+    whatsapp: sSpec('Nomor WhatsApp', { max: 15, single: true, re: /^(?:62\d{8,13})?$/, reMsg: 'Nomor WhatsApp harus angka berawalan 62 (contoh 6281234567890), tanpa + atau spasi, atau dikosongkan' }),
+    whatsappTampil: sSpec('Nomor WhatsApp (tampilan)', { max: 40, single: true }),
+    email: sSpec('Email', { max: 120, single: true, fmt: 'email' }),
+    sosial: oSpec('Media sosial', { facebook: urlSpec('Facebook'), youtube: urlSpec('YouTube'), tiktok: urlSpec('TikTok'), instagram: urlSpec('Instagram') }),
+    youtubeChannelId: sSpec('ID kanal YouTube', { max: 24, single: true, re: /^(?:UC[\w-]{22})?$/, reMsg: 'ID kanal YouTube harus diawali UC dan 24 karakter, atau dikosongkan' }),
+    periodePengurus: sSpec('Periode pengurus', { max: 40, single: true }),
+  }),
+  beranda: oSpec('Beranda', {
+    bismillah: rSpec('Kalimat pembuka (Arab)', 120, { single: true }),
+    judul: rSpec('Judul', 160, { single: true }),
+    judulSorot: sSpec('Kata yang disorot', { max: 80, single: true, within: 'judul' }),
+    lead: rSpec('Kalimat pengantar', 400),
+    ayat: oSpec('Ayat', { arab: rSpec('Ayat (Arab)', 400, { single: true }), terjemah: rSpec('Terjemahan', 400), sumber: rSpec('Sumber', 80, { single: true }) }),
+  }),
+  tentang: oSpec('Tentang', {
+    judul: rSpec('Judul', 160, { single: true }),
+    paragraf: aSpec('Paragraf', rSpec('Paragraf', 2000), { max: 10 }),
+    visi: rSpec('Visi', 600),
+    misi: aSpec('Misi', rSpec('Misi', 400), { max: 20 }),
+  }),
+  statistik: aSpec('Statistik', oSpec('Statistik', { angka: rSpec('Angka', 20, { single: true }), label: rSpec('Keterangan', 80, { single: true }) }), { max: 4 }),
+  program: aSpec('Program', oSpec('Program', {
+    ikon: { t: 'enum', label: 'Ikon', values: ICON_KEYS },
+    judul: rSpec('Judul', 80, { single: true }), deskripsi: rSpec('Deskripsi', 400),
+  }), { max: 12 }),
+  jadwal: oSpec('Jadwal kajian', {
+    catatan: sSpec('Catatan', { max: 300 }),
+    items: aSpec('Jadwal', oSpec('Jadwal', {
+      waktu: rSpec('Hari & waktu', 80, { single: true }), tema: rSpec('Tema', 120, { single: true }),
+      pemateri: sSpec('Pemateri', { max: 120, single: true }), tempat: sSpec('Tempat', { max: 160, single: true }), jenis: sSpec('Jenis', { max: 30, single: true }),
+    }), { max: 30 }),
+  }),
+  kegiatan: aSpec('Kegiatan', oSpec('Kegiatan', {
+    judul: rSpec('Judul', 160, { single: true }), tanggal: dateSpec('Tanggal'), ringkasan: sSpec('Ringkasan', { max: 600 }), foto: fotoSpec(),
+  }), { max: 60 }),
+  pengurus: aSpec('Pengurus', oSpec('Pengurus', { nama: rSpec('Nama', 120, { single: true }), jabatan: rSpec('Jabatan', 80, { single: true }), foto: fotoSpec() }), { max: 100 }),
+  video: aSpec('Video', oSpec('Video', {
+    id: rSpec('ID video', 11, { single: true, re: /^[\w-]{11}$/, reMsg: 'ID video YouTube harus 11 karakter', unique: true }),
+    judul: rSpec('Judul', 200, { single: true }), pemateri: sSpec('Pemateri', { max: 200, single: true }), tanggal: dateSpec('Tanggal'),
+    durasi: sSpec('Durasi', { max: 8, single: true, re: /^(?:(?:\d{1,2}:)?\d{1,2}:\d{2})?$/, reMsg: 'Durasi harus berformat m:ss atau h:mm:ss, atau dikosongkan' }),
+    tema: sSpec('Tema', { max: 60, single: true }), jenis: { t: 'enum', label: 'Jenis', values: ['kajian', 'short'] },
+  }), { max: 1000 }),
+});
+const CTRL_RE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
+const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/;
+function validDate(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (!m) return false;
+  const y = +m[1], mo = +m[2], d = +m[3], dt = new Date(Date.UTC(y, mo - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
+}
+function validUrl(s) { try { const u = new URL(s); return (u.protocol === 'https:' || u.protocol === 'http:') && !!u.hostname; } catch (e) { return false; } }
+function check(value, spec, path, errors, ctx) {
+  const add = msg => errors.push({ path, msg });
+  switch (spec.t) {
+    case 'str': {
+      if (typeof value !== 'string') return add(`${spec.label} harus berupa teks.`);
+      if (CTRL_RE.test(value)) return add(`${spec.label} mengandung karakter yang tidak diperbolehkan.`);
+      if (spec.single && /[\r\n]/.test(value)) return add(`${spec.label} harus satu baris.`);
+      if (spec.min > 0 && value.trim().length < spec.min) return add(`${spec.label} wajib diisi.`);
+      if (value.length > spec.max) return add(`${spec.label} maksimal ${spec.max} karakter.`);
+      if (spec.re && !spec.re.test(value)) return add((spec.reMsg || `${spec.label} formatnya tidak valid`) + '.');
+      if (value !== '') {
+        if (spec.fmt === 'url' && !validUrl(value)) return add(`${spec.label} harus berupa alamat http(s) yang valid, mis. https://…`);
+        if (spec.fmt === 'email' && !EMAIL_RE.test(value)) return add(`${spec.label} bukan alamat email yang valid.`);
+        if (spec.fmt === 'date' && !validDate(value)) return add(`${spec.label} harus tanggal yang valid.`);
+      }
+      if (spec.within && value !== '') {
+        const t = ctx.parent && ctx.parent[spec.within];
+        if (typeof t === 'string' && !t.includes(value)) add(`${spec.label} harus merupakan bagian dari Judul.`);
+      }
+      return;
+    }
+    case 'enum':
+      if (!spec.values.includes(value)) add(`${spec.label} harus dipilih.`);
+      return;
+    case 'arr': {
+      if (!Array.isArray(value)) return add(`${spec.label} harus berupa daftar.`);
+      if (value.length > spec.max) return add(`${spec.label} maksimal ${spec.max} item.`);
+      const seen = new Map();
+      value.forEach((item, i) => {
+        const p = `${path}[${i}]`;
+        check(item, spec.of, p, errors, { parent: value });
+        if (spec.of.t === 'obj') for (const [k, fs] of Object.entries(spec.of.fields)) {
+          if (!fs.unique || !item || typeof item[k] !== 'string') continue;
+          if (seen.has(item[k])) errors.push({ path: `${p}.${k}`, msg: `${fs.label} duplikat (sudah ada di item ke-${seen.get(item[k]) + 1}).` });
+          else seen.set(item[k], i);
+        }
+      });
+      return;
+    }
+    case 'obj': {
+      if (!value || typeof value !== 'object' || Array.isArray(value)) return add(`${spec.label} harus berupa objek.`);
+      for (const [k, fs] of Object.entries(spec.fields)) {
+        const p = path ? `${path}.${k}` : k;
+        if (!(k in value)) { errors.push({ path: p, msg: `${fs.label} wajib ada.` }); continue; }
+        check(value[k], fs, p, errors, { parent: value });
+      }
+    }
+  }
+}
+function validate(content) { const errors = []; check(content, SPEC, '', errors, {}); return errors; }
+
+/* ---------- tampilkan error ---------- */
+function clearAllErrors() {
+  $$('[data-error-for],[data-error-for-field],[data-row-error]').forEach(e => { e.textContent = ''; });
+  $$('[aria-invalid]').forEach(e => e.removeAttribute('aria-invalid'));
+  $$('.row.has-error').forEach(r => r.classList.remove('has-error'));
+}
+function ensureVideosVisible(indices) {
+  let need = false;
+  const m = videoMatches();
+  if (indices.some(i => !m.includes(i))) {
+    S.videoFilter = 'all'; S.videoQuery = ''; $('#video-search').value = '';
+    $$('[data-action="video-filter"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === 'all')));
+    need = true;
+  }
+  const m2 = videoMatches(), maxPos = Math.max(...indices.map(i => m2.indexOf(i)));
+  if (maxPos >= S.videoLimit) { S.videoLimit = Math.ceil((maxPos + 1) / PAGE) * PAGE; need = true; }
+  if (need) renderList('video');
+}
+function markError(path, msg) {              // -> { menu, focusEl } atau null bila tak ada tempatnya
+  const tk = parsePath(path), ni = tk.findIndex(t => typeof t === 'number');
+  const menu = KEY_MENU[tk[0]];
+  if (ni < 0) {
+    const slot = $$('[data-error-for]').find(s => s.dataset.errorFor === path);
+    const ctl = $$('[data-path]').find(c => c.dataset.path === path);
+    if (!slot || !ctl) return null;
+    if (!slot.textContent) slot.textContent = msg;
+    ctl.setAttribute('aria-invalid', 'true');
+    return { menu, focusEl: ctl };
+  }
+  const listPath = tk.slice(0, ni).join('.'), idx = tk[ni], field = tk.slice(ni + 1).join('.') || '.';
+  const uid = S.uids[listPath] && S.uids[listPath][idx];
+  const row = uid != null ? rowOf(listPath, uid) : null;
+  if (!row) return null;
+  setRowOpen(row, true);
+  row.classList.add('has-error');
+  const slot = $$('[data-error-for-field]', row).find(s => s.dataset.errorForField === field);
+  let ctl = $$('[data-field]', row).find(c => c.dataset.field === field && c.type !== 'radio');
+  let focusEl = ctl;
+  if (field === 'foto') focusEl = $('[data-action="pick-photo"]', row);
+  else if (field === 'ikon') focusEl = $('[data-field="ikon"]:checked', row) || $('[data-field="ikon"]', row);
+  if (slot) { if (!slot.textContent) slot.textContent = msg; if (ctl) ctl.setAttribute('aria-invalid', 'true'); }
+  else { const re = $('[data-row-error]', row); re.textContent = re.textContent ? re.textContent + ' ' + msg : msg; focusEl = focusEl || $('[data-action="toggle-row"]', row); }
+  return { menu, focusEl: focusEl || $('[data-action="toggle-row"]', row) };
+}
+function presentErrors(errs) {
+  const vi = errs.map(e => parsePath(e.path)).filter(t => t[0] === 'video' && typeof t[1] === 'number').map(t => t[1]);
+  if (vi.length) ensureVideosVisible(vi);
+  const marks = [], lost = [];
+  errs.forEach(e => { const m = markError(e.path, e.msg); if (m) marks.push(m); else lost.push(e); });
+  marks.sort((a, b) => MENUS.indexOf(a.menu) - MENUS.indexOf(b.menu));
+  if (marks.length) {
+    selectMenu(marks[0].menu);
+    if (marks[0].focusEl) { marks[0].focusEl.focus(); marks[0].focusEl.scrollIntoView({ block: 'center' }); }
+  }
+  lost.slice(0, 2).forEach(e => toast(e.msg, 'error'));
+  return marks.length + lost.length;
+}
+
+/* ---------- simpan ---------- */
+async function save() {
+  if (S.saving || !S.content || !dirtyMenus().length) return;
+  if (S.uploading > 0) { toast('Tunggu unggahan foto selesai dulu.', 'error'); return; }
+  clearAllErrors();
+  const errs = validate(S.content);
+  if (errs.length) {
+    presentErrors(errs);
+    toast(`Ada ${errs.length} isian yang perlu diperbaiki. Periksa bagian yang ditandai merah.`, 'error');
+    return;
+  }
+  const btn = $('#btn-save'), sent = clone(S.content);
+  S.saving = true; setBusy(btn, true);
+  try {
+    const r = await api('PUT', '/api/content', { content: sent, sha: S.sha });
+    if (r.status === 200 && r.data) {
+      S.sha = r.data.sha || S.sha;
+      snapshot(sent);
+      updateDirty(); hideBanner();
+      toast(r.data.unchanged ? 'Tidak ada perubahan.' : 'Tersimpan. Situs diperbarui dalam ±1 menit.');
+    } else if (r.status === 401) {
+      S.pendingSave = true;
+      goLogin('Sesi berakhir. Masuk lagi; perubahan Anda akan disimpan setelah itu.');
+    } else if (r.status === 409) {
+      showBanner('warning', DEFAULT_CONFLICT);
+    } else if (r.status === 422) {
+      const detail = r.data && Array.isArray(r.data.detail) ? r.data.detail : [];
+      clearAllErrors();
+      const n = detail.length ? presentErrors(detail.map(d => ({ path: String(d.path || ''), msg: String(d.pesan || r.data.error || 'Isian tidak valid') }))) : 0;
+      toast(n ? `Server menolak ${n} isian. Periksa bagian yang ditandai merah.` : errText(r, 'Isian ditolak server'), 'error');
+    } else {
+      toast(errText(r, 'Gagal menyimpan'), 'error');
+    }
+  } catch (e) {
+    toast('Tidak dapat terhubung ke server. Perubahan Anda masih ada di halaman ini; coba simpan lagi.', 'error');
+  } finally {
+    S.saving = false; setBusy(btn, false);
+  }
+}
+
+/* ---------- penangan klik ---------- */
+function onAction(event) {
+  const btn = event.target.closest('[data-action]');
+  if (!btn) return;
+  const act = btn.dataset.action;
+  if (btn.getAttribute('aria-disabled') === 'true') return;
+  const row = btn.closest('[data-row]');
+  const listOf = el => el.closest('[data-list]').dataset.list;
+  switch (act) {
+    case 'select-menu': selectMenu(btn.dataset.menu, true); break;
+    case 'logout': logout(); break;
+    case 'save': save(); break;
+    case 'reload-content': reloadContent(); break;
+    case 'dismiss-toast': { const t = btn.closest('.toast'); if (t) t.remove(); break; }
+    case 'add-item': addItem(btn.dataset.listPath); break;
+    case 'toggle-row': setRowOpen(row, btn.getAttribute('aria-expanded') !== 'true'); break;
+    case 'move-up': moveRow(listOf(row), row.dataset.uid, -1); break;
+    case 'move-down': moveRow(listOf(row), row.dataset.uid, 1); break;
+    case 'delete-row': openDelete(listOf(row), row.dataset.uid, btn); break;
+    case 'pick-photo': $('[data-photo-input]', row).click(); break;
+    case 'remove-photo': removePhoto(row); break;
+    case 'video-filter': setVideoFilter(btn.dataset.filter); break;
+    case 'video-more': showMoreVideos(); break;
+    case 'video-fetch': clearTimeout(timers.vauto); fetchVideoInfo(); break;
+    case 'video-add': addVideo(); break;
+    case 'video-reset': resetNewVideo(); newEl('url').focus(); break;
+    case 'confirm-delete': event.preventDefault(); confirmDelete(); break;
+    case 'cancel-delete': $('#confirm-delete').close(); break;
+  }
+}
+
+startup();
 </script>
 </body>
 </html>

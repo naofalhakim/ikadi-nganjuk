@@ -1,6 +1,7 @@
 # Admin CMS (`/admin`) — IKADI Kabupaten Nganjuk
 
-Status: APPROVED (2026-12-05). Branch: `development`.
+Status: BUILT (2026-12-05) on `development`. Steps 1–3 done; verified locally with a mocked-GitHub harness (18 browser E2E checks:
+login/logout, validation, save → commit, upload, oEmbed, 409 conflict, 390px layouts). Pending: real GitHub token + Vercel env vars, test on preview.
 
 ## Context
 
