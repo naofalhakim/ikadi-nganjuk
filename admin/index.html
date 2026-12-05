@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · IKADI Nganjuk</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --logo-green:#02903e;
+    --logo-gold:#edc426;
+    --green-900:#063d20;
+    --green-800:#047034;
+    --green-700:#02903e;
+    --green-100:#e5f4ea;
+    --gold:#edc426;
+    --gold-text:#8a6d00;
+    --gold-soft:#fdf3cc;
+    --cream:#fbfcf8;
+    --ink:#17261d;
+    --muted:#55645a;
+    --line:#dfe8e1;
+    --field-line:#b9cbbf;
+    --danger:#b3261e;
+    --danger-soft:#fdeceb;
+    --radius:14px;
+    --tap:44px;
+    --tap-sm:38px;
+    --topbar-h:63px;
+    --savebar-h:76px;
+  }
+  @media (max-width:899px),(pointer:coarse){:root{--tap-sm:44px}}
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);background:var(--cream);line-height:1.55;font-size:16px;overflow-x:hidden}
+  [hidden]{display:none!important}
+  img{max-width:100%;display:block}
+  a{color:var(--green-800)}
+  h1,h2,h3{font-family:"Fraunces",Georgia,serif;line-height:1.2;color:var(--green-900)}
+  fieldset{border:0;min-width:0}
+  button{font:inherit;color:inherit}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  :focus-visible{outline:3px solid var(--green-800);outline-offset:2px;border-radius:6px}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ---------- Buttons ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--tap);padding:10px 18px;border-radius:10px;border:1.5px solid transparent;font-weight:600;font-size:15px;line-height:1.2;text-decoration:none;cursor:pointer;background:none;transition:background .15s,border-color .15s,color .15s}
+  .btn-primary{background:var(--green-800);color:#fff}
+  .btn-primary:hover{background:var(--green-900)}
+  .btn-line{background:#fff;border-color:var(--green-700);color:var(--green-800)}
+  .btn-line:hover{background:var(--green-100)}
+  .btn-danger{background:var(--danger);color:#fff}
+  .btn-danger:hover{background:#8f1d17}
+  .btn-danger-line{background:#fff;border-color:#d9a3a0;color:var(--danger)}
+  .btn-danger-line:hover{background:var(--danger-soft)}
+  .btn-quiet{color:var(--green-800);padding-left:10px;padding-right:10px}
+  .btn-quiet:hover{background:var(--green-100)}
+  .btn-sm{min-height:var(--tap-sm);padding:6px 14px;font-size:14px}
+  .btn:disabled,.btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
+  .btn .spinner{display:none;width:16px;height:16px;border-width:2px;border-color:rgba(255,255,255,.4);border-top-color:#fff}
+  .btn-line .spinner{border-color:var(--green-100);border-top-color:var(--green-800)}
+  .btn.is-busy{pointer-events:none;opacity:.85}
+  .btn.is-busy .spinner{display:inline-block}
+  .spinner{width:22px;height:22px;border:3px solid var(--green-100);border-top-color:var(--green-800);border-radius:50%;animation:spin .8s linear infinite;flex:none}
+
+  /* ---------- Form controls ---------- */
+  label{display:block}
+  .lbl{display:block;font-size:14px;font-weight:600;margin-bottom:6px;color:var(--ink)}
+  input:not([type=radio]):not([type=checkbox]):not([type=file]),textarea,select{width:100%;min-height:var(--tap);padding:10px 12px;border:1.5px solid var(--field-line);border-radius:10px;font:inherit;font-size:16px;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+  textarea{min-height:96px;resize:vertical;line-height:1.5}
+  select{appearance:auto}
+  input:not([type=radio]):not([type=checkbox]):not([type=file]):focus,textarea:focus,select:focus{outline:3px solid var(--green-800);outline-offset:1px;border-color:var(--green-800)}
+  input[readonly]{background:var(--cream);color:var(--muted)}
+  [aria-invalid="true"]{border-color:var(--danger)!important;background:#fffafa!important}
+  [dir="rtl"]{font-family:"Amiri",serif;font-size:22px!important;line-height:1.9;text-align:right}
+  input[type=search]{appearance:none}
+  .field{margin-bottom:18px}
+  .field:last-child{margin-bottom:0}
+  .hint{font-size:13px;color:var(--muted);margin-top:6px}
+  .field-error,.row-error{font-size:13px;font-weight:600;color:var(--danger)}
+  .field-error{margin-top:6px}
+  .field-error:empty,.row-error:empty{display:none}
+  .row-error{margin:0 16px 14px;padding:10px 12px;background:var(--danger-soft);border-radius:10px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px 16px;margin-bottom:18px}
+  .grid-2:last-child{margin-bottom:0}
+  .grid-2>.field{margin-bottom:0}
+  @media (max-width:640px){.grid-2{grid-template-columns:1fr}}
+
+  /* ---------- Loading ---------- */
+  .loading{min-height:100vh;min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:14px;color:var(--muted);font-weight:500}
+  .loading .spinner{width:34px;height:34px}
+
+  /* ---------- Login ---------- */
+  .login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:var(--green-100)}
+  .login-card{width:100%;max-width:400px;background:#fff;border:1px solid var(--line);border-top:4px solid var(--logo-gold);border-radius:var(--radius);padding:28px 24px 24px}
+  .login-card .eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-text);margin-bottom:6px}
+  .login-card h1{font-size:26px;margin-bottom:8px}
+  .login-card .lead{color:var(--muted);font-size:15px;margin-bottom:22px}
+  .login-error{margin:0 0 16px;padding:10px 12px;border-radius:10px;background:var(--danger-soft);color:var(--danger);font-size:14px;font-weight:600}
+  .login-error:empty{display:none}
+  .login-card .btn{width:100%}
+
+  /* ---------- Top bar ---------- */
+  .topbar{position:sticky;top:0;z-index:40;background:#fff;border-bottom:3px solid var(--logo-gold)}
+  .topbar-inner{max-width:1280px;margin:0 auto;min-height:var(--topbar-h);padding:6px 20px;display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap}
+  .topbar-title{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:19px;color:var(--green-900);margin-right:auto}
+  .topbar-who{font-size:14px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+  .topbar-who b{color:var(--ink);font-weight:600}
+  .topbar-link{display:inline-flex;align-items:center;min-height:var(--tap);padding:0 8px;font-size:14px;font-weight:600;text-decoration:none}
+  .topbar-link:hover{text-decoration:underline}
+
+  /* ---------- Shell / menu ---------- */
+  .shell{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:232px minmax(0,1fr)}
+  .sidebar{position:sticky;top:var(--topbar-h);align-self:start;max-height:calc(100vh - var(--topbar-h));overflow-y:auto;padding:20px 8px 24px 16px}
+  .menu{display:flex;flex-direction:column;gap:2px}
+  .menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--tap);padding:8px 12px;border:0;border-left:3px solid transparent;border-radius:0 10px 10px 0;background:none;font-size:15px;font-weight:500;text-align:left;cursor:pointer;color:var(--ink)}
+  .menu button:hover{background:var(--green-100)}
+  .menu button[aria-current="page"]{background:var(--green-100);border-left-color:var(--green-800);color:var(--green-900);font-weight:700}
+  .menu .label{flex:1}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 1.5px var(--gold-text);flex:none}
+
+  .main{padding:24px 24px calc(var(--savebar-h) + 48px);min-width:0;outline:none}
+  .panel{max-width:820px}
+  .panel-head{margin-bottom:20px}
+  .panel-head h1{font-size:clamp(24px,3vw,30px);margin-bottom:6px}
+  .panel-head p{color:var(--muted);font-size:15px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:20px}
+  .card>h2{font-size:18px;margin-bottom:4px}
+  .card>.card-sub{font-size:14px;color:var(--muted);margin-bottom:16px}
+  .card>h2:last-child{margin-bottom:0}
+
+  @media (max-width:899px){
+    .topbar{position:static}
+    .topbar-inner{padding:8px 16px}
+    .topbar-title{flex:1 1 100%;font-size:18px}
+    .topbar-who{flex:1 1 auto;max-width:none}
+    .shell{display:block}
+    .sidebar{position:sticky;top:0;z-index:30;max-height:none;overflow:visible;padding:0;background:#fff;border-bottom:1px solid var(--line)}
+    .menu{flex-direction:row;gap:4px;overflow-x:auto;padding:6px 12px;scroll-snap-type:x proximity;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+    .menu button{width:auto;flex:0 0 auto;white-space:nowrap;scroll-snap-align:start;border-left:0;border-bottom:3px solid transparent;border-radius:10px 10px 0 0;padding:8px 14px}
+    .menu button[aria-current="page"]{border-bottom-color:var(--green-800)}
+    .main{padding:16px 16px calc(var(--savebar-h) + 40px)}
+    .card{padding:16px}
+  }
+
+  /* ---------- Banner / toasts ---------- */
+  .banner{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;margin-bottom:16px;padding:12px 16px;border-radius:12px;background:var(--gold-soft);border:1px solid var(--logo-gold);color:#4d3d00;font-weight:500;font-size:15px;max-width:820px}
+  .banner[data-kind="error"]{background:var(--danger-soft);border-color:#e3aaa7;color:#7a1812}
+  .banner p{flex:1 1 240px}
+  .toasts{position:fixed;z-index:80;left:12px;right:12px;bottom:calc(var(--savebar-h) + 12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+  .toast{pointer-events:auto;display:flex;align-items:center;gap:8px;max-width:520px;width:100%;padding:6px 6px 6px 16px;border-radius:12px;background:var(--green-900);color:#fff;font-size:15px;font-weight:500;box-shadow:0 8px 24px rgba(4,20,12,.25);animation:rise .2s ease-out}
+  .toast[data-kind="error"]{background:#7a1812}
+  .toast span{flex:1;padding:6px 0}
+  .toast button{flex:none;min-width:var(--tap);min-height:var(--tap);border:0;border-radius:10px;background:none;color:#fff;font-size:22px;line-height:1;cursor:pointer}
+  .toast button:hover{background:rgba(255,255,255,.15)}
+  .toast button:focus-visible{outline-color:#fff}
+
+  /* ---------- Save bar ---------- */
+  .savebar{position:fixed;z-index:60;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(6,61,32,.07);padding-bottom:env(safe-area-inset-bottom)}
+  .savebar-inner{max-width:1280px;margin:0 auto;height:var(--savebar-h);padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .save-status{font-size:14px;color:var(--muted);font-weight:500;min-width:0}
+  .savebar.has-changes .save-status{color:var(--gold-text);font-weight:700}
+  .savebar .btn{flex:none}
+  @media (max-width:899px){.savebar-inner{padding:0 16px;gap:12px}}
+
+  /* ---------- Lists ---------- */
+  .list-meta{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap;margin-bottom:12px}
+  .list-meta .hint{margin:0}
+  .list{counter-reset:row}
+  .row{counter-increment:row;background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;animation:rise .18s ease-out}
+  .row.has-error{border-color:var(--danger)}
+  .row-head{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;padding:6px 8px}
+  .row-toggle{flex:1 1 220px;min-width:0;min-height:52px;display:flex;align-items:center;gap:12px;padding:6px 8px;border:0;border-radius:10px;background:none;text-align:left;cursor:pointer}
+  .row-toggle:hover{background:var(--cream)}
+  .row-num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--green-100);color:var(--green-800);font-size:13px;font-weight:700;display:grid;place-items:center}
+  .row-num::before{content:counter(row)}
+  .row-text{flex:1;min-width:0;display:block}
+  .row-title,.row-meta{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row-title{font-weight:600;font-size:15px}
+  .row-title:empty::before{content:"(belum diisi)";color:var(--muted);font-weight:400}
+  .row-meta{font-size:13px;color:var(--muted)}
+  .row-meta:empty{display:none}
+  .chev{flex:none;width:9px;height:9px;margin:0 6px 3px 0;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s}
+  .row-toggle[aria-expanded="true"] .chev{transform:rotate(-135deg);margin-bottom:-3px}
+  .row-actions{display:flex;gap:6px}
+  .row-body{padding:16px;border-top:1px solid var(--line)}
+  .row-thumb{flex:none;width:64px;aspect-ratio:16/9;border-radius:6px;background:var(--green-100);object-fit:cover}
+  .row-video .row-num{display:none}
+  .list-add{margin-top:6px}
+  .list:empty~.list-add,.list:empty~.list-more{display:none}
+  .list:not(:empty)~.list-empty{display:none}
+  .list-empty{text-align:center;padding:32px 20px;background:#fff;border:1.5px dashed var(--field-line);border-radius:var(--radius)}
+  .list-empty p{color:var(--muted);margin-bottom:14px;font-size:15px}
+  .list-more{text-align:center;margin-top:14px}
+  @media (max-width:640px){
+    .row-actions{flex:1 1 100%;padding:0 0 4px}
+    .row-actions .btn{flex:1}
+    .row-body{padding:14px 12px}
+  }
+
+  /* Icon picker */
+  .icon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+  .icon-opt{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:var(--tap);padding:10px 6px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:13px;font-weight:500;text-align:center;cursor:pointer}
+  .icon-opt:hover{border-color:var(--green-700)}
+  .icon-opt input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .icon-face{width:44px;height:44px;border-radius:12px;background:var(--green-800);display:grid;place-items:center}
+  .icon-face svg{width:24px;height:24px;stroke:var(--gold);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .icon-opt:has(input:checked){border-color:var(--green-800);background:var(--green-100);box-shadow:0 0 0 1px var(--green-800);font-weight:700}
+  .icon-opt:has(input:focus-visible){outline:3px solid var(--green-800);outline-offset:2px}
+
+  /* Photo field */
+  .photo-box{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+  .photo-preview{position:relative;flex:none;width:168px;aspect-ratio:16/10;border-radius:10px;background:var(--green-100);border:1.5px dashed var(--field-line);overflow:hidden;display:grid;place-items:center}
+  .photo-preview.round{width:112px;aspect-ratio:1;border-radius:50%}
+  .photo-img{display:none;width:100%;height:100%;object-fit:cover}
+  .photo-ph{font-size:12px;color:var(--muted);text-align:center;padding:0 8px}
+  .photo.has-photo .photo-preview{border-style:solid}
+  .photo.has-photo .photo-img{display:block}
+  .photo.has-photo .photo-ph{display:none}
+  .photo:not(.has-photo) [data-action="remove-photo"]{display:none}
+  .photo-busy{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,.88);font-size:12px;font-weight:600;color:var(--green-900)}
+  .photo.is-uploading .photo-busy{display:flex}
+  .photo-side{flex:1 1 200px;min-width:0}
+  .photo-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+  /* Video panel */
+  .vtools{display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap;margin:12px 0}
+  .vtools .search{flex:1 1 260px;max-width:420px;margin:0}
+  .seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:12px;padding:3px}
+  .seg button{min-height:calc(var(--tap) - 8px);padding:6px 16px;border:0;border-radius:9px;background:none;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
+  .seg button:hover{color:var(--green-900)}
+  .seg button[aria-pressed="true"]{background:var(--green-800);color:#fff}
+  .vcount{font-size:14px;color:var(--muted);margin-bottom:12px}
+  .video-noresult{margin-bottom:12px}
+  .video-preview{display:none;gap:14px;align-items:center;margin:0 0 18px;padding:12px;border-radius:12px;background:var(--cream);border:1px solid var(--line)}
+  .video-add[data-state="fetching"] .video-preview,.video-add[data-state="ready"] .video-preview,.video-add[data-state="error"] .video-preview{display:flex}
+  .video-preview-thumb{flex:none;width:112px;aspect-ratio:16/9;border-radius:8px;background:var(--green-100);object-fit:cover}
+  .video-preview-text{min-width:0;flex:1}
+  .video-preview-status{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
+  .video-preview-title{font-weight:600;font-size:15px;margin-top:2px;overflow-wrap:anywhere}
+  .video-add .spinner{display:none;width:16px;height:16px;border-width:2px}
+  .video-add[data-state="fetching"] .spinner{display:inline-block}
+  .video-add[data-state="error"] .video-preview-status{color:var(--danger);font-weight:600}
+  .video-add-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  @media (max-width:420px){.video-preview-thumb{width:84px}}
+
+  /* ---------- Dialog ---------- */
+  dialog{margin:auto;border:0;border-radius:var(--radius);padding:24px;width:min(440px,calc(100vw - 32px));color:var(--ink);box-shadow:0 20px 60px rgba(4,20,12,.35)}
+  dialog::backdrop{background:rgba(4,20,12,.55)}
+  dialog h2{font-size:20px;margin-bottom:8px;overflow-wrap:anywhere}
+  dialog p{color:var(--muted);font-size:15px;margin-bottom:20px}
+  .dialog-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+  @media (max-width:420px){.dialog-actions .btn{flex:1}}
+</style>
+</head>
+<body>
+
+<!-- Ikon program (sprite) — id harus sama dengan kunci ikon di skema: ic-<kunci> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="ic-kaderisasi" viewBox="0 0 24 24"><path d="M2 7l10-4 10 4-10 4z"/><path d="M6 9v5c0 1.7 2.7 3 6 3s6-1.3 6-3V9"/></symbol>
+  <symbol id="ic-kajian" viewBox="0 0 24 24"><path d="M4 19V6a2 2 0 012-2h13v15H6a2 2 0 00-2 2z"/><path d="M8 8h7M8 12h5"/></symbol>
+  <symbol id="ic-layanan" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5.5"/></symbol>
+  <symbol id="ic-sosial" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.5-7 10-7 10z"/></symbol>
+  <symbol id="ic-digital" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="ic-remaja" viewBox="0 0 24 24"><path d="M12 3v18M5 8l7-5 7 5M4 21h16"/></symbol>
+</svg>
+
+<noscript><p style="padding:24px;font-family:sans-serif">Halaman admin membutuhkan JavaScript. Aktifkan JavaScript lalu muat ulang halaman ini.</p></noscript>
+
+<!-- ============ Tampilan 1: memuat (awal) ============ -->
+<div id="view-loading" class="loading" role="status" aria-live="polite">
+  <span class="spinner" aria-hidden="true"></span>
+  <span>Memuat…</span>
+</div>
+
+<!-- ============ Tampilan 2: masuk ============ -->
+<div id="view-login" class="login" hidden>
+  <div class="login-card">
+    <div class="eyebrow">IKADI Nganjuk</div>
+    <h1>Masuk ke Admin</h1>
+    <p class="lead">Tulis nama Anda agar setiap perubahan tercatat atas nama Anda.</p>
+    <form id="login-form" novalidate onsubmit="onLoginSubmit(event)">
+      <div id="login-error" class="login-error" role="alert"></div>
+      <div class="field">
+        <label class="lbl" for="login-nama">Nama editor</label>
+        <input id="login-nama" name="nama" type="text" maxlength="60" autocomplete="name" required>
+      </div>
+      <div class="field">
+        <label class="lbl" for="login-password">Password</label>
+        <input id="login-password" name="password" type="password" maxlength="200" autocomplete="current-password" required>
+      </div>
+      <button id="login-submit" class="btn btn-primary" type="submit" data-busy-label="Memeriksa…">
+        <span class="spinner" aria-hidden="true"></span><span data-label>Masuk</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ============ Tampilan 3: aplikasi admin ============ -->
+<div id="view-app" hidden onclick="onAction(event)" oninput="onFieldInput(event)" onchange="onFieldChange(event)">
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <p class="topbar-title">IKADI Nganjuk · Admin</p>
+      <span class="topbar-who">Masuk sebagai <b id="editor-name"></b></span>
+      <a class="topbar-link" href="/" target="_blank" rel="noopener">Lihat situs</a>
+      <button type="button" class="btn btn-line btn-sm" id="btn-logout" data-action="logout">Keluar</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <nav class="menu" id="menu" aria-label="Menu admin">
+        <button type="button" data-action="select-menu" data-menu="umum" aria-current="page"><span class="label">Pengaturan umum</span><span class="dot" data-dirty="umum" hidden><span class="sr">Ada perubahan belum disimpan</span></span></button>
+        <button type="button" data-action="select-menu" data-menu="beranda"><span class="label">Beranda &amp; Tentang</span><span class="dot" data-dirty="beranda" hidden><span class="sr">Ada perubahan belum disimpan</span></span></button>
+        <button type="button" data-action="select-menu" data-menu="statistik"><span class="label">Statistik</span><span class="dot" data-dirty="statistik" hidden><span class="sr">Ada perubahan belum disimpan</span></span></button>
+        <button type="button" data-action="select-menu" data-menu="program"><span class="label">Program</span><span class="dot" data-dirty="program" hidden><span class="sr">Ada perubahan belum disimpan</span></span></button>
+        <button type="button" data-action="select-menu" data-menu="jadwal"><span class="label">Jadwal kajian</span><span class="dot" data-dirty="jadwal" hidden><span class="sr">Ada perubahan belum disimpan</span></span></button>
+        <button type="button" data-action="select-menu" data-menu="kegiatan"><span class="label">Kegiatan</span><span class="dot" data-dirty="kegiatan" hidden><span class="sr">Ada perubahan belum disimpan</span></span></button>
+        <button type="button" data-action="select-menu" data-menu="pengurus"><span class="label">Pengurus</span><span class="dot" data-dirty="pengurus" hidden><span class="sr">Ada perubahan belum disimpan</span></span></button>
+        <button type="button" data-action="select-menu" data-menu="video"><span class="label">Video</span><span class="dot" data-dirty="video" hidden><span class="sr">Ada perubahan belum disimpan</span></span></button>
+      </nav>
+    </aside>
+
+    <main class="main" id="main" tabindex="-1">
+
+      <div id="banner" class="banner" role="alert" data-kind="warning" hidden>
+        <p data-banner-text>Konten sudah diubah orang lain. Muat ulang untuk melihat versi terbaru.</p>
+        <button type="button" class="btn btn-line btn-sm" data-action="reload-content">Muat ulang</button>
+      </div>
+
+      <!-- ===== 1. Pengaturan umum ===== -->
+      <section class="panel" id="panel-umum" data-panel="umum" aria-labelledby="h-panel-umum">
+        <div class="panel-head">
+          <h1 id="h-panel-umum">Pengaturan umum</h1>
+          <p>Nama organisasi, kontak, dan tautan media sosial yang tampil di seluruh situs.</p>
+        </div>
+
+        <div class="card">
+          <h2>Organisasi</h2>
+          <p class="card-sub">Tampil di bagian bawah situs.</p>
+          <div class="field">
+            <label class="lbl" for="f-umum-namaOrganisasi">Nama organisasi</label>
+            <input id="f-umum-namaOrganisasi" type="text" data-path="umum.namaOrganisasi" maxlength="120" aria-describedby="e-umum-namaOrganisasi">
+            <p class="field-error" id="e-umum-namaOrganisasi" data-error-for="umum.namaOrganisasi"></p>
+          </div>
+          <div class="field">
+            <label class="lbl" for="f-umum-periodePengurus">Periode pengurus</label>
+            <input id="f-umum-periodePengurus" type="text" data-path="umum.periodePengurus" maxlength="40" placeholder="2024–2029" aria-describedby="h-umum-periodePengurus e-umum-periodePengurus">
+            <p class="hint" id="h-umum-periodePengurus">Tampil di judul bagian Pengurus. Satu baris.</p>
+            <p class="field-error" id="e-umum-periodePengurus" data-error-for="umum.periodePengurus"></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Kontak</h2>
+          <p class="card-sub">Tampil di bagian Hubungi Kami.</p>
+          <div class="field">
+            <label class="lbl" for="f-umum-alamat">Alamat sekretariat</label>
+            <textarea id="f-umum-alamat" data-path="umum.alamat" maxlength="300" rows="3" aria-describedby="h-umum-alamat e-umum-alamat"></textarea>
+            <p class="hint" id="h-umum-alamat">Boleh lebih dari satu baris.</p>
+            <p class="field-error" id="e-umum-alamat" data-error-for="umum.alamat"></p>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label class="lbl" for="f-umum-whatsapp">Nomor WhatsApp (untuk tombol kirim)</label>
+              <input id="f-umum-whatsapp" type="text" inputmode="numeric" autocomplete="off" data-path="umum.whatsapp" maxlength="15" placeholder="6281234567890" aria-describedby="h-umum-whatsapp e-umum-whatsapp">
+              <p class="hint" id="h-umum-whatsapp">Hanya angka, diawali 62 tanpa tanda + atau spasi. Kosongkan jika belum ada.</p>
+              <p class="field-error" id="e-umum-whatsapp" data-error-for="umum.whatsapp"></p>
+            </div>
+            <div class="field">
+              <label class="lbl" for="f-umum-whatsappTampil">Nomor WhatsApp (teks yang tampil)</label>
+              <input id="f-umum-whatsappTampil" type="text" data-path="umum.whatsappTampil" maxlength="40" placeholder="0812-3456-7890" aria-describedby="h-umum-whatsappTampil e-umum-whatsappTampil">
+              <p class="hint" id="h-umum-whatsappTampil">Cara penulisan yang mudah dibaca pengunjung.</p>
+              <p class="field-error" id="e-umum-whatsappTampil" data-error-for="umum.whatsappTampil"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label class="lbl" for="f-umum-email">Email</label>
+            <input id="f-umum-email" type="email" inputmode="email" autocomplete="off" data-path="umum.email" maxlength="120" placeholder="nama@contoh.com" aria-describedby="h-umum-email e-umum-email">
+            <p class="hint" id="h-umum-email">Kosongkan jika belum ada.</p>
+            <p class="field-error" id="e-umum-email" data-error-for="umum.email"></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Media sosial</h2>
+          <p class="card-sub">Alamat lengkap diawali https://. Kosongkan untuk menyembunyikan tautan.</p>
+          <div class="grid-2">
+            <div class="field">
+              <label class="lbl" for="f-umum-sosial-facebook">Facebook</label>
+              <input id="f-umum-sosial-facebook" type="url" inputmode="url" autocomplete="off" data-path="umum.sosial.facebook" maxlength="300" placeholder="https://www.facebook.com/…" aria-describedby="e-umum-sosial-facebook">
+              <p class="field-error" id="e-umum-sosial-facebook" data-error-for="umum.sosial.facebook"></p>
+            </div>
+            <div class="field">
+              <label class="lbl" for="f-umum-sosial-youtube">YouTube</label>
+              <input id="f-umum-sosial-youtube" type="url" inputmode="url" autocomplete="off" data-path="umum.sosial.youtube" maxlength="300" placeholder="https://www.youtube.com/@…" aria-describedby="e-umum-sosial-youtube">
+              <p class="field-error" id="e-umum-sosial-youtube" data-error-for="umum.sosial.youtube"></p>
+            </div>
+            <div class="field">
+              <label class="lbl" for="f-umum-sosial-tiktok">TikTok</label>
+              <input id="f-umum-sosial-tiktok" type="url" inputmode="url" autocomplete="off" data-path="umum.sosial.tiktok" maxlength="300" placeholder="https://www.tiktok.com/@…" aria-describedby="e-umum-sosial-tiktok">
+              <p class="field-error" id="e-umum-sosial-tiktok" data-error-for="umum.sosial.tiktok"></p>
+            </div>
+            <div class="field">
+              <label class="lbl" for="f-umum-sosial-instagram">Instagram</label>
+              <input id="f-umum-sosial-instagram" type="url" inputmode="url" autocomplete="off" data-path="umum.sosial.instagram" maxlength="300" placeholder="https://www.instagram.com/…" aria-describedby="e-umum-sosial-instagram">
+              <p class="field-error" id="e-umum-sosial-instagram" data-error-for="umum.sosial.instagram"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Kanal YouTube</h2>
+          <p class="card-sub">Dipakai untuk memuat video terbaru dari kanal.</p>
+          <div class="field">
+            <label class="lbl" for="f-umum-youtubeChannelId">ID kanal YouTube</label>
+            <input id="f-umum-youtubeChannelId" type="text" autocomplete="off" spellcheck="false" data-path="umum.youtubeChannelId" maxlength="24" placeholder="UCxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="h-umum-youtubeChannelId e-umum-youtubeChannelId">
+            <p class="hint" id="h-umum-youtubeChannelId">Diawali UC, total 24 karakter (bukan @nama kanal). Ada di YouTube Studio, menu Setelan &gt; Kanal &gt; Setelan lanjutan.</p>
+            <p class="field-error" id="e-umum-youtubeChannelId" data-error-for="umum.youtubeChannelId"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 2. Beranda & Tentang ===== -->
+      <section class="panel" id="panel-beranda" data-panel="beranda" aria-labelledby="h-panel-beranda" hidden>
+        <div class="panel-head">
+          <h1 id="h-panel-beranda">Beranda &amp; Tentang</h1>
+          <p>Teks pembuka di halaman depan dan bagian Tentang Kami.</p>
+        </div>
+
+        <div class="card">
+          <h2>Beranda</h2>
+          <p class="card-sub">Bagian paling atas situs.</p>
+          <div class="field">
+            <label class="lbl" for="f-beranda-bismillah">Kalimat pembuka (Arab)</label>
+            <input id="f-beranda-bismillah" type="text" dir="rtl" lang="ar" data-path="beranda.bismillah" maxlength="120" aria-describedby="e-beranda-bismillah">
+            <p class="field-error" id="e-beranda-bismillah" data-error-for="beranda.bismillah"></p>
+          </div>
+          <div class="field">
+            <label class="lbl" for="f-beranda-judul">Judul</label>
+            <input id="f-beranda-judul" type="text" data-path="beranda.judul" maxlength="160" aria-describedby="h-beranda-judul e-beranda-judul">
+            <p class="hint" id="h-beranda-judul">Satu baris.</p>
+            <p class="field-error" id="e-beranda-judul" data-error-for="beranda.judul"></p>
+          </div>
+          <div class="field">
+            <label class="lbl" for="f-beranda-judulSorot">Kata yang disorot</label>
+            <input id="f-beranda-judulSorot" type="text" data-path="beranda.judulSorot" maxlength="160" aria-describedby="h-beranda-judulSorot e-beranda-judulSorot">
+            <p class="hint" id="h-beranda-judulSorot">Harus berupa kata atau frasa yang ada di Judul; tampil berwarna emas. Kosongkan jika tidak perlu.</p>
+            <p class="field-error" id="e-beranda-judulSorot" data-error-for="beranda.judulSorot"></p>
+          </div>
+          <div class="field">
+            <label class="lbl" for="f-beranda-lead">Kalimat pengantar</label>
+            <textarea id="f-beranda-lead" data-path="beranda.lead" maxlength="400" rows="4" aria-describedby="e-beranda-lead"></textarea>
+            <p class="field-error" id="e-beranda-lead" data-error-for="beranda.lead"></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Ayat</h2>
+          <p class="card-sub">Kutipan yang tampil di samping judul beranda.</p>
+          <div class="field">
+            <label class="lbl" for="f-beranda-ayat-arab">Teks Arab</label>
+            <textarea id="f-beranda-ayat-arab" dir="rtl" lang="ar" data-path="beranda.ayat.arab" maxlength="400" rows="3" aria-describedby="e-beranda-ayat-arab"></textarea>
+            <p class="field-error" id="e-beranda-ayat-arab" data-error-for="beranda.ayat.arab"></p>
+          </div>
+          <div class="field">
+            <label class="lbl" for="f-beranda-ayat-terjemah">Terjemahan</label>
+            <textarea id="f-beranda-ayat-terjemah" data-path="beranda.ayat.terjemah" maxlength="400" rows="3" aria-describedby="e-beranda-ayat-terjemah"></textarea>
+            <p class="field-error" id="e-beranda-ayat-terjemah" data-error-for="beranda.ayat.terjemah"></p>
+          </div>
+          <div class="field">
+            <label class="lbl" for="f-beranda-ayat-sumber">Sumber</label>
+            <input id="f-beranda-ayat-sumber" type="text" data-path="beranda.ayat.sumber" maxlength="80" placeholder="QS. An-Nahl: 125" aria-describedby="e-beranda-ayat-sumber">
+            <p class="field-error" id="e-beranda-ayat-sumber" data-error-for="beranda.ayat.sumber"></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Tentang Kami</h2>
+          <p class="card-sub">Judul, visi, dan daftar isi di bagian Tentang.</p>
+          <div class="field">
+            <label class="lbl" for="f-tentang-judul">Judul</label>
+            <input id="f-tentang-judul" type="text" data-path="tentang.judul" maxlength="160" aria-describedby="e-tentang-judul">
+            <p class="field-error" id="e-tentang-judul" data-error-for="tentang.judul"></p>
+          </div>
+          <div class="field">
+            <label class="lbl" for="f-tentang-visi">Visi</label>
+            <textarea id="f-tentang-visi" data-path="tentang.visi" maxlength="600" rows="4" aria-describedby="e-tentang-visi"></textarea>
+            <p class="field-error" id="e-tentang-visi" data-error-for="tentang.visi"></p>
+          </div>
+        </div>
+
+        <!-- Daftar: tentang.paragraf -->
+        <div class="card">
+          <h2>Paragraf Tentang</h2>
+          <div class="list-meta"><p class="hint">Urutan di sini = urutan di situs. Maksimal 10 paragraf.</p></div>
+          <div class="list" data-list="tentang.paragraf" data-item-label="paragraf" data-max="10"></div>
+          <template data-template="tentang.paragraf">
+            <article class="row" data-row>
+              <div class="row-head">
+                <button type="button" class="row-toggle" data-action="toggle-row" aria-expanded="false">
+                  <span class="row-num" aria-hidden="true"></span>
+                  <span class="row-text"><span class="row-title" data-summary-title></span><span class="row-meta" data-summary-meta></span></span>
+                  <span class="chev" aria-hidden="true"></span>
+                </button>
+                <div class="row-actions">
+                  <button type="button" class="btn btn-line btn-sm" data-action="move-up">Naik</button>
+                  <button type="button" class="btn btn-line btn-sm" data-action="move-down">Turun</button>
+                  <button type="button" class="btn btn-danger-line btn-sm" data-action="delete-row">Hapus</button>
+                </div>
+              </div>
+              <div class="row-body" hidden>
+                <div class="field">
+                  <label><span class="lbl">Isi paragraf</span><textarea data-field="." maxlength="2000" rows="6"></textarea></label>
+                  <p class="field-error" data-error-for-field="."></p>
+                </div>
+              </div>
+              <p class="row-error" data-row-error role="alert"></p>
+            </article>
+          </template>
+          <div class="list-empty" data-empty-for="tentang.paragraf">
+            <p>Belum ada paragraf. Paragraf tampil di bawah judul Tentang Kami.</p>
+            <button type="button" class="btn btn-line" data-action="add-item" data-list-path="tentang.paragraf">Tambah paragraf</button>
+          </div>
+          <div class="list-add"><button type="button" class="btn btn-line" data-action="add-item" data-list-path="tentang.paragraf">Tambah paragraf</button></div>
+        </div>
+
+        <!-- Daftar: tentang.misi -->
+        <div class="card">
+          <h2>Misi</h2>
+          <div class="list-meta"><p class="hint">Setiap baris tampil sebagai butir bernomor. Maksimal 20 misi.</p></div>
+          <div class="list" data-list="tentang.misi" data-item-label="misi" data-max="20"></div>
+          <template data-template="tentang.misi">
+            <article class="row" data-row>
+              <div class="row-head">
+                <button type="button" class="row-toggle" data-action="toggle-row" aria-expanded="false">
+                  <span class="row-num" aria-hidden="true"></span>
+                  <span class="row-text"><span class="row-title" data-summary-title></span><span class="row-meta" data-summary-meta></span></span>
+                  <span class="chev" aria-hidden="true"></span>
+                </button>
+                <div class="row-actions">
+                  <button type="button" class="btn btn-line btn-sm" data-action="move-up">Naik</button>
+                  <button type="button" class="btn btn-line btn-sm" data-action="move-down">Turun</button>
+                  <button type="button" class="btn btn-danger-line btn-sm" data-action="delete-row">Hapus</button>
+                </div>
+              </div>
+              <div class="row-body" hidden>
+                <div class="field">
+                  <label><span class="lbl">Isi misi</span><textarea data-field="." maxlength="400" rows="3"></textarea></label>
+                  <p class="field-error" data-error-for-field="."></p>
+                </div>
+              </div>
+              <p class="row-error" data-row-error role="alert"></p>
+            </article>
+          </template>
+          <div class="list-empty" data-empty-for="tentang.misi">
+            <p>Belum ada misi. Misi tampil sebagai daftar bernomor di samping Visi.</p>
+            <button type="button" class="btn btn-line" data-action="add-item" data-list-path="tentang.misi">Tambah misi</button>
+          </div>
+          <div class="list-add"><button type="button" class="btn btn-line" data-action="add-item" data-list-path="tentang.misi">Tambah misi</button></div>
+        </div>
+      </section>
+
+      <!-- ===== 3. Statistik ===== -->
+      <section class="panel" id="panel-statistik" data-panel="statistik" aria-labelledby="h-panel-statistik" hidden>
+        <div class="panel-head">
+          <h1 id="h-panel-statistik">Statistik</h1>
+          <p>Angka ringkas di bawah beranda, misalnya jumlah dai atau kecamatan.</p>
+        </div>
+        <div class="card">
+          <div class="list-meta"><p class="hint" data-limit-note="statistik">Maksimal 4 statistik.</p></div>
+          <div class="list" data-list="statistik" data-item-label="statistik" data-max="4"></div>
+          <template data-template="statistik">
+            <article class="row" data-row>
+              <div class="row-head">
+                <button type="button" class="row-toggle" data-action="toggle-row" aria-expanded="false">
+                  <span class="row-num" aria-hidden="true"></span>
+                  <span class="row-text"><span class="row-title" data-summary-title></span><span class="row-meta" data-summary-meta></span></span>
+                  <span class="chev" aria-hidden="true"></span>
+                </button>
+                <div class="row-actions">
+                  <button type="button" class="btn btn-line btn-sm" data-action="move-up">Naik</button>
+                  <button type="button" class="btn btn-line btn-sm" data-action="move-down">Turun</button>
+                  <button type="button" class="btn btn-danger-line btn-sm" data-action="delete-row">Hapus</button>
+                </div>
+              </div>
+              <div class="row-body" hidden>
+                <div class="grid-2">
+                  <div class="field">
+                    <label><span class="lbl">Angka</span><input type="text" data-field="angka" maxlength="20"></label>
+                    <p class="hint">Teks bebas, mis. 20 atau 150+.</p>
+                    <p class="field-error" data-error-for-field="angka"></p>
+                  </div>
+                  <div class="field">
+                    <label><span class="lbl">Keterangan</span><input type="text" data-field="label" maxlength="80"></label>
+                    <p class="field-error" data-error-for-field="label"></p>
+                  </div>
+                </div>
+              </div>
+              <p class="row-error" data-row-error role="alert"></p>
+            </article>
+          </template>
+          <div class="list-empty" data-empty-for="statistik">
+            <p>Belum ada statistik. Baris angka di bawah beranda akan kosong.</p>
+            <button type="button" class="btn btn-line" data-action="add-item" data-list-path="statistik">Tambah statistik</button>
+          </div>
+          <div class="list-add"><button type="button" class="btn btn-line" data-action="add-item" data-list-path="statistik" data-limit-button>Tambah statistik</button></div>
+        </div>
+      </section>
+
+      <!-- ===== 4. Program ===== -->
+      <section class="panel" id="panel-program" data-panel="program" aria-labelledby="h-panel-program" hidden>
+        <div class="panel-head">
+          <h1 id="h-panel-program">Program</h1>
+          <p>Kartu program utama beserta ikonnya.</p>
+        </div>
+        <div class="card">
+          <div class="list-meta"><p class="hint">Maksimal 12 program.</p></div>
+          <div class="list" data-list="program" data-item-label="program" data-max="12"></div>
+          <template data-template="program">
+            <article class="row" data-row>
+              <div class="row-head">
+                <button type="button" class="row-toggle" data-action="toggle-row" aria-expanded="false">
+                  <span class="row-num" aria-hidden="true"></span>
+                  <span class="row-text"><span class="row-title" data-summary-title></span><span class="row-meta" data-summary-meta></span></span>
+                  <span class="chev" aria-hidden="true"></span>
+                </button>
+                <div class="row-actions">
+                  <button type="button" class="btn btn-line btn-sm" data-action="move-up">Naik</button>
+                  <button type="button" class="btn btn-line btn-sm" data-action="move-down">Turun</button>
+                  <button type="button" class="btn btn-danger-line btn-sm" data-action="delete-row">Hapus</button>
+                </div>
+              </div>
+              <div class="row-body" hidden>
+                <div class="field">
+                  <label><span class="lbl">Judul program</span><input type="text" data-field="judul" maxlength="80"></label>
+                  <p class="field-error" data-error-for-field="judul"></p>
+                </div>
+                <div class="field">
+                  <label><span class="lbl">Deskripsi</span><textarea data-field="deskripsi" maxlength="400" rows="3"></textarea></label>
+                  <p class="field-error" data-error-for-field="deskripsi"></p>
+                </div>
+                <fieldset class="field" data-icon-picker>
+                  <legend class="lbl">Ikon</legend>
+                  <!-- logic: beri semua radio di baris ini atribut name yang sama dan unik per baris -->
+                  <div class="icon-grid">
+                    <label class="icon-opt"><input type="radio" data-field="ikon" value="kaderisasi"><span class="icon-face"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-kaderisasi"></use></svg></span><span>Kaderisasi</span></label>
+                    <label class="icon-opt"><input type="radio" data-field="ikon" value="kajian"><span class="icon-face"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-kajian"></use></svg></span><span>Kajian</span></label>
+                    <label class="icon-opt"><input type="radio" data-field="ikon" value="layanan"><span class="icon-face"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-layanan"></use></svg></span><span>Layanan</span></label>
+                    <label class="icon-opt"><input type="radio" data-field="ikon" value="sosial"><span class="icon-face"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-sosial"></use></svg></span><span>Sosial</span></label>
+                    <label class="icon-opt"><input type="radio" data-field="ikon" value="digital"><span class="icon-face"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-digital"></use></svg></span><span>Digital</span></label>
+                    <label class="icon-opt"><input type="radio" data-field="ikon" value="remaja"><span class="icon-face"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-remaja"></use></svg></span><span>Remaja</span></label>
+                  </div>
+                  <p class="field-error" data-error-for-field="ikon"></p>
+                </fieldset>
+              </div>
+              <p class="row-error" data-row-error role="alert"></p>
+            </article>
+          </template>
+          <div class="list-empty" data-empty-for="program">
+            <p>Belum ada program. Program tampil sebagai kartu di bagian Program Utama.</p>
+            <button type="button" class="btn btn-line" data-action="add-item" data-list-path="program">Tambah program</button>
+          </div>
+          <div class="list-add"><button type="button" class="btn btn-line" data-action="add-item" data-list-path="program">Tambah program</button></div>
+        </div>
+      </section>
+
+      <!-- ===== 5. Jadwal kajian ===== -->
+      <section class="panel" id="panel-jadwal" data-panel="jadwal" aria-labelledby="h-panel-jadwal" hidden>
+        <div class="panel-head">
+          <h1 id="h-panel-jadwal">Jadwal kajian</h1>
+          <p>Tabel kajian rutin pekanan.</p>
+        </div>
+        <div class="card">
+          <div class="field">
+            <label class="lbl" for="f-jadwal-catatan">Catatan di atas tabel</label>
+            <textarea id="f-jadwal-catatan" data-path="jadwal.catatan" maxlength="300" rows="2" aria-describedby="h-jadwal-catatan e-jadwal-catatan"></textarea>
+            <p class="hint" id="h-jadwal-catatan">Boleh kosong.</p>
+            <p class="field-error" id="e-jadwal-catatan" data-error-for="jadwal.catatan"></p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="list-meta"><p class="hint">Maksimal 30 jadwal.</p></div>
+          <div class="list" data-list="jadwal.items" data-item-label="jadwal" data-max="30"></div>
+          <template data-template="jadwal.items">
+            <article class="row" data-row>
+              <div class="row-head">
+                <button type="button" class="row-toggle" data-action="toggle-row" aria-expanded="false">
+                  <span class="row-num" aria-hidden="true"></span>
+                  <span class="row-text"><span class="row-title" data-summary-title></span><span class="row-meta" data-summary-meta></span></span>
+                  <span class="chev" aria-hidden="true"></span>
+                </button>
+                <div class="row-actions">
+                  <button type="button" class="btn btn-line btn-sm" data-action="move-up">Naik</button>
+                  <button type="button" class="btn btn-line btn-sm" data-action="move-down">Turun</button>
+                  <button type="button" class="btn btn-danger-line btn-sm" data-action="delete-row">Hapus</button>
+                </div>
+              </div>
+              <div class="row-body" hidden>
+                <div class="grid-2">
+                  <div class="field">
+                    <label><span class="lbl">Hari &amp; waktu</span><input type="text" data-field="waktu" maxlength="80" placeholder="Ahad, ba’da Subuh"></label>
+                    <p class="field-error" data-error-for-field="waktu"></p>
+                  </div>
+                  <div class="field">
+                    <label><span class="lbl">Tema</span><input type="text" data-field="tema" maxlength="120"></label>
+                    <p class="field-error" data-error-for-field="tema"></p>
+                  </div>
+                  <div class="field">
+                    <label><span class="lbl">Pemateri</span><input type="text" data-field="pemateri" maxlength="120"></label>
+                    <p class="hint">Boleh kosong.</p>
+                    <p class="field-error" data-error-for-field="pemateri"></p>
+                  </div>
+                  <div class="field">
+                    <label><span class="lbl">Tempat</span><input type="text" data-field="tempat" maxlength="160"></label>
+                    <p class="hint">Boleh kosong.</p>
+                    <p class="field-error" data-error-for-field="tempat"></p>
+                  </div>
+                </div>
+                <div class="field">
+                  <label><span class="lbl">Jenis</span><input type="text" data-field="jenis" maxlength="30" list="jenis-jadwal-list" placeholder="Umum"></label>
+                  <p class="hint">Label kecil di kolom Jenis, mis. Umum, Muslimah, atau Kelas.</p>
+                  <p class="field-error" data-error-for-field="jenis"></p>
+                </div>
+              </div>
+              <p class="row-error" data-row-error role="alert"></p>
+            </article>
+          </template>
+          <div class="list-empty" data-empty-for="jadwal.items">
+            <p>Belum ada jadwal. Tabel kajian di situs akan kosong.</p>
+            <button type="button" class="btn btn-line" data-action="add-item" data-list-path="jadwal.items">Tambah jadwal</button>
+          </div>
+          <div class="list-add"><button type="button" class="btn btn-line" data-action="add-item" data-list-path="jadwal.items">Tambah jadwal</button></div>
+          <datalist id="jenis-jadwal-list"><option value="Umum"><option value="Muslimah"><option value="Kelas"></datalist>
+        </div>
+      </section>
+
+      <!-- ===== 6. Kegiatan ===== -->
+      <section class="panel" id="panel-kegiatan" data-panel="kegiatan" aria-labelledby="h-panel-kegiatan" hidden>
+        <div class="panel-head">
+          <h1 id="h-panel-kegiatan">Kegiatan</h1>
+          <p>Kabar kegiatan terbaru beserta fotonya.</p>
+        </div>
+        <div class="card">
+          <div class="list-meta"><p class="hint">Maksimal 60 kegiatan.</p></div>
+          <div class="list" data-list="kegiatan" data-item-label="kegiatan" data-max="60"></div>
+          <template data-template="kegiatan">
+            <article class="row" data-row>
+              <div class="row-head">
+                <button type="button" class="row-toggle" data-action="toggle-row" aria-expanded="false">
+                  <span class="row-num" aria-hidden="true"></span>
+                  <span class="row-text"><span class="row-title" data-summary-title></span><span class="row-meta" data-summary-meta></span></span>
+                  <span class="chev" aria-hidden="true"></span>
+                </button>
+                <div class="row-actions">
+                  <button type="button" class="btn btn-line btn-sm" data-action="move-up">Naik</button>
+                  <button type="button" class="btn btn-line btn-sm" data-action="move-down">Turun</button>
+                  <button type="button" class="btn btn-danger-line btn-sm" data-action="delete-row">Hapus</button>
+                </div>
+              </div>
+              <div class="row-body" hidden>
+                <div class="field">
+                  <label><span class="lbl">Judul kegiatan</span><input type="text" data-field="judul" maxlength="160"></label>
+                  <p class="field-error" data-error-for-field="judul"></p>
+                </div>
+                <div class="field">
+                  <label><span class="lbl">Tanggal</span><input type="date" data-field="tanggal"></label>
+                  <p class="hint">Boleh kosong; jika kosong, tanggal tidak ditampilkan.</p>
+                  <p class="field-error" data-error-for-field="tanggal"></p>
+                </div>
+                <div class="field">
+                  <label><span class="lbl">Ringkasan</span><textarea data-field="ringkasan" maxlength="600" rows="4"></textarea></label>
+                  <p class="hint">Boleh kosong.</p>
+                  <p class="field-error" data-error-for-field="ringkasan"></p>
+                </div>
+                <div class="field photo" data-photo="foto">
+                  <span class="lbl">Foto</span>
+                  <div class="photo-box">
+                    <div class="photo-preview">
+                      <img class="photo-img" data-photo-img alt="Pratinjau foto kegiatan">
+                      <span class="photo-ph" data-photo-ph>Belum ada foto</span>
+                      <span class="photo-busy" data-photo-busy role="status"><span class="spinner" aria-hidden="true"></span>Mengunggah…</span>
+                    </div>
+                    <div class="photo-side">
+                      <div class="photo-actions">
+                        <button type="button" class="btn btn-line btn-sm" data-action="pick-photo">Pilih foto</button>
+                        <button type="button" class="btn btn-danger-line btn-sm" data-action="remove-photo">Hapus foto</button>
+                      </div>
+                      <input type="file" accept="image/jpeg,image/png,image/webp" data-photo-input hidden>
+                      <p class="hint">JPG, PNG, atau WebP. Ukuran foto dikecilkan otomatis.</p>
+                    </div>
+                  </div>
+                  <p class="field-error" data-error-for-field="foto"></p>
+                </div>
+              </div>
+              <p class="row-error" data-row-error role="alert"></p>
+            </article>
+          </template>
+          <div class="list-empty" data-empty-for="kegiatan">
+            <p>Belum ada kegiatan. Kegiatan tampil sebagai kartu di bagian Kegiatan Terbaru.</p>
+            <button type="button" class="btn btn-line" data-action="add-item" data-list-path="kegiatan">Tambah kegiatan</button>
+          </div>
+          <div class="list-add"><button type="button" class="btn btn-line" data-action="add-item" data-list-path="kegiatan">Tambah kegiatan</button></div>
+        </div>
+      </section>
+
+      <!-- ===== 7. Pengurus ===== -->
+      <section class="panel" id="panel-pengurus" data-panel="pengurus" aria-labelledby="h-panel-pengurus" hidden>
+        <div class="panel-head">
+          <h1 id="h-panel-pengurus">Pengurus</h1>
+          <p>Susunan pengurus daerah beserta fotonya. Periode diatur di Pengaturan umum.</p>
+        </div>
+        <div class="card">
+          <div class="list-meta"><p class="hint">Maksimal 100 pengurus.</p></div>
+          <div class="list" data-list="pengurus" data-item-label="pengurus" data-max="100"></div>
+          <template data-template="pengurus">
+            <article class="row" data-row>
+              <div class="row-head">
+                <button type="button" class="row-toggle" data-action="toggle-row" aria-expanded="false">
+                  <span class="row-num" aria-hidden="true"></span>
+                  <span class="row-text"><span class="row-title" data-summary-title></span><span class="row-meta" data-summary-meta></span></span>
+                  <span class="chev" aria-hidden="true"></span>
+                </button>
+                <div class="row-actions">
+                  <button type="button" class="btn btn-line btn-sm" data-action="move-up">Naik</button>
+                  <button type="button" class="btn btn-line btn-sm" data-action="move-down">Turun</button>
+                  <button type="button" class="btn btn-danger-line btn-sm" data-action="delete-row">Hapus</button>
+                </div>
+              </div>
+              <div class="row-body" hidden>
+                <div class="grid-2">
+                  <div class="field">
+                    <label><span class="lbl">Nama lengkap</span><input type="text" data-field="nama" maxlength="120"></label>
+                    <p class="field-error" data-error-for-field="nama"></p>
+                  </div>
+                  <div class="field">
+                    <label><span class="lbl">Jabatan</span><input type="text" data-field="jabatan" maxlength="80" placeholder="Ketua"></label>
+                    <p class="field-error" data-error-for-field="jabatan"></p>
+                  </div>
+                </div>
+                <div class="field photo" data-photo="foto">
+                  <span class="lbl">Foto</span>
+                  <div class="photo-box">
+                    <div class="photo-preview round">
+                      <img class="photo-img" data-photo-img alt="Pratinjau foto pengurus">
+                      <span class="photo-ph" data-photo-ph>Belum ada foto</span>
+                      <span class="photo-busy" data-photo-busy role="status"><span class="spinner" aria-hidden="true"></span>Mengunggah…</span>
+                    </div>
+                    <div class="photo-side">
+                      <div class="photo-actions">
+                        <button type="button" class="btn btn-line btn-sm" data-action="pick-photo">Pilih foto</button>
+                        <button type="button" class="btn btn-danger-line btn-sm" data-action="remove-photo">Hapus foto</button>
+                      </div>
+                      <input type="file" accept="image/jpeg,image/png,image/webp" data-photo-input hidden>
+                      <p class="hint">JPG, PNG, atau WebP. Tanpa foto, situs menampilkan huruf awal nama.</p>
+                    </div>
+                  </div>
+                  <p class="field-error" data-error-for-field="foto"></p>
+                </div>
+              </div>
+              <p class="row-error" data-row-error role="alert"></p>
+            </article>
+          </template>
+          <div class="list-empty" data-empty-for="pengurus">
+            <p>Belum ada pengurus. Bagian Struktur Organisasi di situs akan kosong.</p>
+            <button type="button" class="btn btn-line" data-action="add-item" data-list-path="pengurus">Tambah pengurus</button>
+          </div>
+          <div class="list-add"><button type="button" class="btn btn-line" data-action="add-item" data-list-path="pengurus">Tambah pengurus</button></div>
+        </div>
+      </section>
+
+      <!-- ===== 8. Video ===== -->
+      <section class="panel" id="panel-video" data-panel="video" aria-labelledby="h-panel-video" hidden>
+        <div class="panel-head">
+          <h1 id="h-panel-video">Video</h1>
+          <p>Daftar video kajian dan shorts dari kanal YouTube.</p>
+        </div>
+
+        <!-- Form tambah video. data-state: idle | fetching | ready | error -->
+        <div class="card video-add" id="video-add" data-state="idle">
+          <h2>Tambah video</h2>
+          <p class="card-sub">Tempel link YouTube, data video akan diambil otomatis.</p>
+          <div class="field">
+            <label class="lbl" for="v-new-url">Link YouTube</label>
+            <input id="v-new-url" type="url" inputmode="url" autocomplete="off" data-new="url" maxlength="300" placeholder="https://www.youtube.com/watch?v=…" aria-describedby="h-v-new-url e-v-new-url">
+            <p class="hint" id="h-v-new-url">Mendukung link watch, youtu.be, dan Shorts.</p>
+            <p class="field-error" id="e-v-new-url" data-error-for="new.video.url"></p>
+            <div class="video-add-actions">
+              <button type="button" class="btn btn-line btn-sm" data-action="video-fetch" data-busy-label="Mengambil…"><span class="spinner" aria-hidden="true"></span><span data-label>Ambil data video</span></button>
+            </div>
+          </div>
+          <div class="video-preview" role="status" aria-live="polite">
+            <img class="video-preview-thumb" data-preview-thumb alt="">
+            <div class="video-preview-text">
+              <p class="video-preview-status"><span class="spinner" aria-hidden="true"></span><span data-preview-status>Mengambil data video…</span></p>
+              <p class="video-preview-title" data-preview-title></p>
+            </div>
+          </div>
+          <div class="field">
+            <label class="lbl" for="v-new-judul">Judul</label>
+            <input id="v-new-judul" type="text" data-new="judul" maxlength="200" aria-describedby="e-v-new-judul">
+            <p class="field-error" id="e-v-new-judul" data-error-for="new.video.judul"></p>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label class="lbl" for="v-new-pemateri">Pemateri</label>
+              <input id="v-new-pemateri" type="text" data-new="pemateri" maxlength="200" aria-describedby="e-v-new-pemateri">
+              <p class="field-error" id="e-v-new-pemateri" data-error-for="new.video.pemateri"></p>
+            </div>
+            <div class="field">
+              <label class="lbl" for="v-new-tanggal">Tanggal</label>
+              <input id="v-new-tanggal" type="date" data-new="tanggal" aria-describedby="e-v-new-tanggal">
+              <p class="field-error" id="e-v-new-tanggal" data-error-for="new.video.tanggal"></p>
+            </div>
+            <div class="field">
+              <label class="lbl" for="v-new-durasi">Durasi</label>
+              <input id="v-new-durasi" type="text" inputmode="numeric" data-new="durasi" maxlength="8" placeholder="1:05:30" aria-describedby="h-v-new-durasi e-v-new-durasi">
+              <p class="hint" id="h-v-new-durasi">Format m:ss atau h:mm:ss. Boleh kosong.</p>
+              <p class="field-error" id="e-v-new-durasi" data-error-for="new.video.durasi"></p>
+            </div>
+            <div class="field">
+              <label class="lbl" for="v-new-tema">Tema</label>
+              <input id="v-new-tema" type="text" list="tema-list" data-new="tema" maxlength="60" aria-describedby="e-v-new-tema">
+              <p class="field-error" id="e-v-new-tema" data-error-for="new.video.tema"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label class="lbl" for="v-new-jenis">Jenis</label>
+            <select id="v-new-jenis" data-new="jenis" aria-describedby="e-v-new-jenis">
+              <option value="kajian">Kajian</option>
+              <option value="short">Short</option>
+            </select>
+            <p class="field-error" id="e-v-new-jenis" data-error-for="new.video.jenis"></p>
+          </div>
+          <div class="video-add-actions">
+            <button type="button" class="btn btn-primary" data-action="video-add">Tambah video ke daftar</button>
+            <button type="button" class="btn btn-quiet" data-action="video-reset">Kosongkan form</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Daftar video</h2>
+          <div class="vtools">
+            <div class="search">
+              <label class="sr" for="video-search">Cari video</label>
+              <input id="video-search" type="search" data-video-search placeholder="Cari judul atau pemateri…" autocomplete="off">
+            </div>
+            <div class="seg" role="group" aria-label="Filter jenis video">
+              <button type="button" data-action="video-filter" data-filter="all" aria-pressed="true">Semua</button>
+              <button type="button" data-action="video-filter" data-filter="kajian" aria-pressed="false">Kajian</button>
+              <button type="button" data-action="video-filter" data-filter="short" aria-pressed="false">Short</button>
+            </div>
+          </div>
+          <p class="vcount" id="video-count" aria-live="polite">0 video</p>
+          <p class="list-empty video-noresult" id="video-noresult" hidden>Tidak ada video yang cocok dengan pencarian ini.</p>
+
+          <div class="list" data-list="video" data-item-label="video" data-max="1000" data-page-size="20"></div>
+          <template data-template="video">
+            <article class="row row-video" data-row>
+              <div class="row-head">
+                <button type="button" class="row-toggle" data-action="toggle-row" aria-expanded="false">
+                  <span class="row-num" aria-hidden="true"></span>
+                  <img class="row-thumb" data-summary-thumb alt="" loading="lazy">
+                  <span class="row-text"><span class="row-title" data-summary-title></span><span class="row-meta" data-summary-meta></span></span>
+                  <span class="chev" aria-hidden="true"></span>
+                </button>
+                <div class="row-actions">
+                  <button type="button" class="btn btn-line btn-sm" data-action="move-up">Naik</button>
+                  <button type="button" class="btn btn-line btn-sm" data-action="move-down">Turun</button>
+                  <button type="button" class="btn btn-danger-line btn-sm" data-action="delete-row">Hapus</button>
+                </div>
+              </div>
+              <div class="row-body" hidden>
+                <div class="field">
+                  <label><span class="lbl">Judul</span><input type="text" data-field="judul" maxlength="200"></label>
+                  <p class="field-error" data-error-for-field="judul"></p>
+                </div>
+                <div class="grid-2">
+                  <div class="field">
+                    <label><span class="lbl">Pemateri</span><input type="text" data-field="pemateri" maxlength="200"></label>
+                    <p class="hint">Boleh kosong.</p>
+                    <p class="field-error" data-error-for-field="pemateri"></p>
+                  </div>
+                  <div class="field">
+                    <label><span class="lbl">Tanggal</span><input type="date" data-field="tanggal"></label>
+                    <p class="hint">Boleh kosong.</p>
+                    <p class="field-error" data-error-for-field="tanggal"></p>
+                  </div>
+                  <div class="field">
+                    <label><span class="lbl">Durasi</span><input type="text" inputmode="numeric" data-field="durasi" maxlength="8" placeholder="1:05:30"></label>
+                    <p class="hint">Format m:ss atau h:mm:ss. Boleh kosong.</p>
+                    <p class="field-error" data-error-for-field="durasi"></p>
+                  </div>
+                  <div class="field">
+                    <label><span class="lbl">Tema</span><input type="text" data-field="tema" maxlength="60" list="tema-list"></label>
+                    <p class="field-error" data-error-for-field="tema"></p>
+                  </div>
+                  <div class="field">
+                    <label><span class="lbl">Jenis</span><select data-field="jenis"><option value="kajian">Kajian</option><option value="short">Short</option></select></label>
+                    <p class="field-error" data-error-for-field="jenis"></p>
+                  </div>
+                  <div class="field">
+                    <label><span class="lbl">ID video YouTube</span><input type="text" data-field="id" maxlength="11" readonly></label>
+                    <p class="hint">Diambil dari link YouTube dan tidak bisa diubah.</p>
+                    <p class="field-error" data-error-for-field="id"></p>
+                  </div>
+                </div>
+              </div>
+              <p class="row-error" data-row-error role="alert"></p>
+            </article>
+          </template>
+          <div class="list-empty" data-empty-for="video">
+            <p>Belum ada video. Tempel link YouTube di form Tambah video di atas.</p>
+            <button type="button" class="btn btn-line" data-action="add-item" data-list-path="video">Tambah video</button>
+          </div>
+          <div class="list-more"><button type="button" class="btn btn-line" id="video-more" data-action="video-more">Tampilkan lebih banyak</button></div>
+          <datalist id="tema-list"></datalist>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Bilah simpan -->
+  <div class="savebar" id="savebar">
+    <div class="savebar-inner">
+      <p class="save-status" id="save-status" aria-live="polite">Belum ada perubahan</p>
+      <button type="button" class="btn btn-primary" id="btn-save" data-action="save" data-busy-label="Menyimpan…" disabled>
+        <span class="spinner" aria-hidden="true"></span><span data-label>Simpan &amp; Terbitkan</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Dialog konfirmasi hapus (dipakai bersama semua daftar) -->
+<dialog id="confirm-delete" aria-labelledby="confirm-title" onclick="onAction(event)">
+  <form method="dialog" onsubmit="onConfirmSubmit(event)">
+    <h2 id="confirm-title">Hapus <span data-confirm-kind>item</span> “<span data-confirm-name>…</span>”?</h2>
+    <p>Perubahan baru berlaku di situs setelah Anda menekan Simpan &amp; Terbitkan.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-line" data-action="cancel-delete" autofocus>Batal</button>
+      <button type="submit" class="btn btn-danger" data-action="confirm-delete">Hapus</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Area toast (aria-live) -->
+<div id="toasts" class="toasts" aria-live="polite" aria-atomic="false" onclick="onAction(event)"></div>
+<template id="toast-template">
+  <div class="toast" data-kind="success"><span data-toast-text></span><button type="button" data-action="dismiss-toast" aria-label="Tutup pesan">×</button></div>
+</template>
+
+<script>
+  /* Hanya stub — logika diisi logic-engineer.
+     Daftar data-action yang dikirim lewat onAction(event):
+       select-menu (data-menu) · logout · save · reload-content · dismiss-toast
+       add-item (data-list-path) · toggle-row · move-up · move-down · delete-row
+       pick-photo · remove-photo
+       video-filter (data-filter) · video-more · video-fetch · video-add · video-reset
+       confirm-delete · cancel-delete */
+  function onLoginSubmit(event) { event.preventDefault(); }
+  function onConfirmSubmit(event) { event.preventDefault(); }
+  function onAction(event) {}
+  function onFieldInput(event) {}
+  function onFieldChange(event) {}
+</script>
+</body>
+</html>
