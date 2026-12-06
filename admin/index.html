@@ -1202,12 +1202,15 @@ const PAGE = 20;
 const MENUS = ['umum', 'beranda', 'statistik', 'program', 'jadwal', 'kegiatan', 'pengurus', 'video'];
 const MENU_KEYS = { umum: ['umum'], beranda: ['beranda', 'tentang'], statistik: ['statistik'], program: ['program'], jadwal: ['jadwal'], kegiatan: ['kegiatan'], pengurus: ['pengurus'], video: ['video'] };
 const KEY_MENU = { umum: 'umum', beranda: 'beranda', tentang: 'beranda', statistik: 'statistik', program: 'program', jadwal: 'jadwal', kegiatan: 'kegiatan', pengurus: 'pengurus', video: 'video' };
-const LISTS = ['tentang.paragraf', 'tentang.misi', 'statistik', 'program', 'jadwal.items', 'kegiatan', 'pengurus', 'video'];
+const LISTS = ['tentang.paragraf', 'tentang.latarBelakang', 'tentang.misi', 'tentang.tujuan', 'tentang.kegiatan', 'statistik', 'program', 'jadwal.items', 'kegiatan', 'pengurus', 'video'];
 const DEFAULT_CONFLICT = 'Konten sudah diubah orang lain. Muat ulang untuk melihat versi terbaru.';
 const NET_ERR = 'Tidak dapat terhubung ke server. Periksa koneksi Anda lalu coba lagi.';
 const DEFAULT_ITEM = {
   'tentang.paragraf': () => '',
+  'tentang.latarBelakang': () => '',
   'tentang.misi': () => '',
+  'tentang.tujuan': () => '',
+  'tentang.kegiatan': () => '',
   statistik: () => ({ angka: '', label: '' }),
   program: () => ({ ikon: 'kajian', judul: '', deskripsi: '' }),
   'jadwal.items': () => ({ waktu: '', tema: '', pemateri: '', tempat: '', jenis: 'Umum' }),
@@ -1412,7 +1415,7 @@ const indexOfUid = (path, uid) => S.uids[path].indexOf(Number(uid));
 
 function summaryOf(path, it) {
   switch (path) {
-    case 'tentang.paragraf': case 'tentang.misi': return { title: oneLine(it).slice(0, 140), meta: '' };
+    case 'tentang.paragraf': case 'tentang.latarBelakang': case 'tentang.misi': case 'tentang.tujuan': case 'tentang.kegiatan': return { title: oneLine(it).slice(0, 140), meta: '' };
     case 'statistik': return { title: [oneLine(it.angka), oneLine(it.label)].filter(Boolean).join(' · '), meta: '' };
     case 'program': return { title: oneLine(it.judul), meta: oneLine(it.deskripsi).slice(0, 100) };
     case 'jadwal.items': return { title: oneLine(it.tema), meta: [oneLine(it.waktu), oneLine(it.pemateri)].filter(Boolean).join(' · ') };
@@ -1867,8 +1870,11 @@ const SPEC = oSpec('Konten', {
   tentang: oSpec('Tentang', {
     judul: rSpec('Judul', 160, { single: true }),
     paragraf: aSpec('Paragraf', rSpec('Paragraf', 2000), { max: 10 }),
+    latarBelakang: aSpec('Latar belakang', rSpec('Latar belakang', 2000), { max: 10 }),
     visi: rSpec('Visi', 600),
     misi: aSpec('Misi', rSpec('Misi', 400), { max: 20 }),
+    tujuan: aSpec('Tujuan', rSpec('Tujuan', 400), { max: 20 }),
+    kegiatan: aSpec('Kegiatan', rSpec('Kegiatan', 400), { max: 20 }),
   }),
   statistik: aSpec('Statistik', oSpec('Statistik', { angka: rSpec('Angka', 20, { single: true }), label: rSpec('Keterangan', 80, { single: true }) }), { max: 4 }),
   program: aSpec('Program', oSpec('Program', {

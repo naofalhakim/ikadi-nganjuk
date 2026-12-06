@@ -1,6 +1,8 @@
 # Halaman Profil (`/profil`) — Latar Belakang, Visi & Misi, Tujuan, Kegiatan
 
-Status: APPROVED (2026-12-06), decisions 1–4 as recommended. Branch: `development`.
+Status: BUILT (2026-12-06) on `development`, decisions 1–4 as recommended. Verified locally (mocked-GitHub harness):
+regression E2E 17/18 (only the known lazy-load test artifact), profil E2E, cross-page anchors land on the section
+(fix: re-scroll to location.hash after videos render), 375/390/1280 no overflow, homepage pixel parity after asset extraction.
 
 ## Context
 
@@ -142,6 +144,21 @@ immediately BEFORE its container; existing items = HTML fallback; `data-field=".
 ### CSS (`assets/css/site.css`, appended under `/* Profil page … */`)
 `.menu a[aria-current="page"]`, `.btn-about`, `.page-head`, `.jump`, `.psec`/`.psec-alt`, `.prose`, `.vm-page` (+`.vm-visi`/`.vm-misi`),
 `.num-grid`/`.num-grid-alt`, `.pclose`. Existing rules untouched.
+
+## Wiring (logic-engineer)
+
+- `assets/js/cms.js` (classic script, IIFE, `defer`): `window.IKADI_CMS = { load, isHttp }`. `load()` fetches `/content/site.json`
+  (`cache: 'no-cache'`) once (memoized promise), waits for the DOM, applies `applySingles/applyLinks/applyLists`, and resolves with the
+  content object, or `null` on fetch/parse failure (HTML fallback stays). Also, on DOMContentLoaded and each guarded by `if (el)`:
+  footer year `#y` and header menu toggle (`.toggle` + `#menu`, close on link click).
+- Load order on both pages: `<script src="/assets/js/cms.js" defer>` first, then an inline script that does its work inside
+  `DOMContentLoaded` (fires after deferred scripts, so `IKADI_CMS` exists).
+  - `index.html`: WA form, video, YouTube code stay inline; `IKADI_CMS.load().then(c => { if (c) { WA / YT_CHANNEL_ID / YT_URL overrides;
+    VIDEOS = c.video; ALL = … } renderChips(); render(); loadFromYouTube(); })` (runs on failure too).
+  - `profil.html`: inline `document.addEventListener('DOMContentLoaded', () => IKADI_CMS.load())`; nothing else page-specific.
+- `admin/index.html`: `tentang.latarBelakang|tujuan|kegiatan` added to `LISTS`, `DEFAULT_ITEM` (`''`), `summaryOf` (same case as
+  `tentang.misi`) and the client `tentang` spec (mirrors `api/_lib/schema.js`, same field order). `markError`/`KEY_MENU`/`MENU_KEYS`
+  are generic (first path segment `tentang` -> menu `beranda`), no change needed.
 
 ## Appendix — content (verbatim + typo fixes listed in decision 4)
 

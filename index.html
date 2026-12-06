@@ -248,12 +248,11 @@
   </div>
 </footer>
 
+<script src="/assets/js/cms.js" defer></script>
 <script>
-  document.getElementById('y').textContent = new Date().getFullYear();
-  const t = document.querySelector('.toggle'), m = document.getElementById('menu');
-  t.addEventListener('click', () => { const o = m.classList.toggle('open'); t.setAttribute('aria-expanded', o); });
-  m.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { m.classList.remove('open'); t.setAttribute('aria-expanded', false); }));
-
+// Skrip halaman (WA, video, YouTube). Loader konten + tahun footer + menu ada di /assets/js/cms.js.
+// DOMContentLoaded terjadi setelah skrip defer (cms.js) dieksekusi, jadi window.IKADI_CMS sudah ada.
+document.addEventListener('DOMContentLoaded', () => {
   // Nomor WhatsApp sekretariat (format 62…). Diambil dari content/site.json (umum.whatsapp) bila terisi;
   // jika kosong, nilai bawaan di bawah tetap dipakai.
   let WA = '6281230004133';
@@ -279,7 +278,7 @@
   const YT_API_KEY = '';           // contoh: 'AIzaSy...'
   const YT_MAX = 50;               // jumlah video terbaru yang dimuat (maks 50)
 
-  // Daftar video diisi dari content/site.json (video[]) oleh boot() di bawah. Edit lewat /admin.
+  // Daftar video diisi dari content/site.json (video[]) oleh IKADI_CMS.load() di bawah. Edit lewat /admin.
   let VIDEOS = [];
 
   // Kata kunci untuk menebak tema dari judul video
@@ -383,124 +382,26 @@
 
   /* ================================================================
      KONTEN DARI /content/site.json (diedit lewat /admin)
+     Pengisian teks/tautan/daftar dilakukan oleh IKADI_CMS.load() (/assets/js/cms.js).
+     Di sini hanya bagian khusus beranda: nomor WA, kanal/URL YouTube, daftar video.
      Teks HTML di atas tetap menjadi cadangan bila fetch gagal / tanpa JS.
-     Semua teks diisi lewat textContent (tidak pernah innerHTML).
      ================================================================ */
-  const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-  const getPath = (o, p) => p.split('.').reduce((a, k) => (a == null ? undefined : a[k]), o);
-  const isHttp = s => typeof s === 'string' && /^https?:\/\//i.test(s);
-  const isUpload = s => typeof s === 'string' && /^\/assets\/uploads\/[\w\-\/.]+$/.test(s);
-  function fmtTanggalId(s) {
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
-    return m ? `${+m[3]} ${BULAN[+m[2] - 1]} ${m[1]}` : '';
-  }
-  function setText(el, v) { el.textContent = v; el.classList.remove('ph'); }
-
-  function applySingles(c) {
-    document.querySelectorAll('[data-cms]').forEach(el => {
-      const path = el.dataset.cms, v = getPath(c, path);
-      if (typeof v !== 'string') return;
-      if (path === 'umum.email' && v === '') return;              // belum ada email: biarkan teks cadangan
-      if (v === '' && (path === 'umum.alamat' || path === 'umum.whatsappTampil')) {
-        const li = el.closest('li'); if (li) li.hidden = true;     // dikosongkan admin: sembunyikan barisnya
-        return;
-      }
-      if (el.dataset.cmsSorot) {
-        const s = getPath(c, el.dataset.cmsSorot), i = (typeof s === 'string' && s) ? v.indexOf(s) : -1;
-        el.textContent = '';
-        if (i >= 0) {
-          const em = document.createElement('em'); em.textContent = s;
-          el.append(document.createTextNode(v.slice(0, i)), em, document.createTextNode(v.slice(i + s.length)));
-        } else el.textContent = v;
-        el.classList.remove('ph');
-        return;
-      }
-      setText(el, v);
-    });
-  }
-
-  function applyLinks(c) {
-    document.querySelectorAll('[data-cms-href]').forEach(a => {
-      const v = getPath(c, a.dataset.cmsHref);
-      if (typeof v !== 'string') return;
-      if (!v) { a.hidden = true; return; }                          // kosong: sembunyikan tautan
-      if (!isHttp(v)) return;
-      a.href = v + (a.dataset.cmsHrefSuffix || '');
-      a.hidden = false;
-    });
-  }
-
-  function fillItem(key, el, val, item) {
-    const f = el.dataset.field;
-    if (f === '.') { setText(el, String(val ?? '')); return; }
-    if (key === 'program' && f === 'ikon') {
-      if (val && document.getElementById('ic-' + val)) el.setAttribute('href', '#ic-' + val);
-      return;
-    }
-    if (f === 'foto') {                                             // <img data-field="foto" hidden>
-      if (isUpload(val)) {
-        el.src = val; el.hidden = false;
-        const root = el.closest('article,.person');
-        const ph = root && root.querySelector('[data-thumb-ph]'); if (ph) ph.remove();
-        const ini = root && root.querySelector('[data-avatar-initial]'); if (ini) ini.remove();
-      }
-      return;
-    }
-    if (key === 'kegiatan' && f === 'tanggal') {
-      const t = fmtTanggalId(val);
-      if (!t) { el.hidden = true; return; }
-      el.textContent = t; el.setAttribute('datetime', val); return;
-    }
-    setText(el, String(val ?? ''));
-  }
-
-  function applyLists(c) {
-    document.querySelectorAll('[data-cms-list]').forEach(box => {
-      const key = box.dataset.cmsList, data = getPath(c, key);
-      const tpl = document.querySelector(`template[data-cms-template="${key}"]`);
-      if (!Array.isArray(data) || !tpl) return;                     // data tak valid: biarkan cadangan HTML
-      const frag = document.createDocumentFragment();
-      data.forEach(item => {
-        const node = tpl.content.cloneNode(true);
-        node.querySelectorAll('[data-field]').forEach(el => {
-          const f = el.dataset.field;
-          fillItem(key, el, f === '.' ? item : (item && item[f]), item);
-        });
-        if (key === 'pengurus') {
-          const ini = node.querySelector('[data-avatar-initial]');
-          if (ini) {
-            const m = String(item.nama || '').match(/\p{L}/u);
-            ini.textContent = m ? m[0].toLocaleUpperCase('id-ID') : '';
-          }
-        }
-        frag.appendChild(node);
-      });
-      box.replaceChildren(frag);
-    });
-  }
-
-  function applyContent(c) {
-    const u = c.umum || {};
-    if (typeof u.whatsapp === 'string' && /^62\d{8,13}$/.test(u.whatsapp)) WA = u.whatsapp;
-    if (typeof u.youtubeChannelId === 'string' && /^UC[\w-]{22}$/.test(u.youtubeChannelId)) YT_CHANNEL_ID = u.youtubeChannelId;
-    const yt = u.sosial && u.sosial.youtube;
-    if (isHttp(yt)) YT_URL = yt.replace(/\/+$/, '');
-    applySingles(c); applyLinks(c); applyLists(c);
-  }
-
-  async function boot() {
-    let c = null;
-    try {
-      const r = await fetch('/content/site.json', { cache: 'no-cache' });
-      if (r.ok) c = await r.json();
-    } catch (e) { /* diam-diam: tetap pakai HTML cadangan */ }
-    if (c && typeof c === 'object') {
-      try { applyContent(c); } catch (e) { console.warn('Gagal menerapkan konten:', e); }
+  IKADI_CMS.load().then(c => {
+    if (c) {
+      const u = c.umum || {};
+      if (typeof u.whatsapp === 'string' && /^62\d{8,13}$/.test(u.whatsapp)) WA = u.whatsapp;
+      if (typeof u.youtubeChannelId === 'string' && /^UC[\w-]{22}$/.test(u.youtubeChannelId)) YT_CHANNEL_ID = u.youtubeChannelId;
+      const yt = u.sosial && u.sosial.youtube;
+      if (IKADI_CMS.isHttp(yt)) YT_URL = yt.replace(/\/+$/, '');
       if (Array.isArray(c.video)) { VIDEOS = c.video; ALL = VIDEOS.map(norm); }
     }
     renderChips(); render(); loadFromYouTube();
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+    // Konten & video baru saja mengubah tinggi halaman: koreksi posisi bila dibuka lewat tautan
+    // seperti /#kontak (mis. tombol "Undang dai" dari /profil), agar tetap mendarat di section-nya.
+    const target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target) requestAnimationFrame(() => target.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  });
+});
 </script>
 </body>
 </html>

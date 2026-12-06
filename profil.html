@@ -137,5 +137,11 @@
   </div>
 </footer>
 
+<script src="/assets/js/cms.js" defer></script>
+<script>
+// DOMContentLoaded terjadi setelah skrip defer (cms.js), jadi IKADI_CMS sudah ada.
+// load() mengisi data-cms / data-cms-href / data-cms-list dari /content/site.json (HTML tetap jadi cadangan).
+document.addEventListener('DOMContentLoaded', () => IKADI_CMS.load());
+</script>
 </body>
 </html>
