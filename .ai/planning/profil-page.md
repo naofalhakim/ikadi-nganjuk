@@ -103,6 +103,46 @@ assets/js/cms.js            generic content loader (from index.html script L636�
 - Makna Lambang, Sifat & Ciri, Sekretariat/rekening pusat, struktur pengurus pusat (not requested; pusat-specific/outdated).
 - Admin layout itself (no new menu; the three lists live in "Beranda & Tentang").
 
+## UI hooks (ui-architect)
+
+Done in step 3 (markup/CSS only, no JS touched). Conventions as in `admin-cms.md` "## UI hooks": `template[data-cms-template]`
+immediately BEFORE its container; existing items = HTML fallback; `data-field="."` = plain string item.
+
+### `profil.html` (served at `/profil`; no `<script>` yet — logic must add `/assets/js/cms.js` with `defer`)
+- Header/footer identical to index.html (menu `#menu`, `.toggle`, `#y`, `data-cms="umum.namaOrganisasi"`, `data-cms-href="umum.sosial.*"` in
+  `.hdr-soc` and footer `.soc`). Nav links are absolute (`/#program`, … , brand `/`); "Tentang" = `/profil` with `aria-current="page"`
+  (static; the menu-close-on-click handler works on `#menu a` unchanged). No SVG sprite on this page, so `fillItem`'s program-icon branch is not needed.
+- Single value: `p.visi[data-cms="tentang.visi"]`.
+- Lists (container `[data-cms-list]` / template slot):
+  - `tentang.latarBelakang`: `div.prose` / `<p data-field=".">`
+  - `tentang.misi`: `ol` (inside `.vm-misi`) / `<li data-field=".">`
+  - `tentang.tujuan`: `ol.num-grid` / `<li data-field=".">`
+  - `tentang.kegiatan`: `ol.num-grid.num-grid-alt` / `<li data-field=".">`
+  - Note: `tentang.kegiatan` (list of strings, profil page) is a different path than top-level `kegiatan` (news cards, homepage).
+    `applyLists` looks up `template[data-cms-template="<key>"]` by exact key, so there is no clash, but `fillItem`'s
+    `key === 'kegiatan'` branch must stay exact-match (it is; `f === '.'` returns first anyway).
+- Numbers on Tujuan/Kegiatan/Misi are CSS counters (`li::before`), so `li` must hold only text (`setText` is fine).
+- Page-specific ids: `#latar-belakang`, `#visi-misi`, `#tujuan`, `#kegiatan` (jump links in `nav.jump`). Nothing else to wire.
+- Static (no hook): source link `ikadi.or.id/profil` and CTA "Undang dai" -> `/#kontak` in `section.pclose`.
+- The "Profil" `<h1>`/lead/eyebrows are static text (not in the schema).
+
+### `index.html`
+- Added `<a href="/profil" class="btn btn-primary btn-about">Baca profil lengkap</a>` right after the `tentang.paragraf` container
+  (outside it, so `applyLists`' `replaceChildren` does not remove it). Menu "Tentang" -> `/profil` (hero CTA still `#tentang`).
+- Removed the placeholder `<p>` fallback in `tentang.paragraf` (2 fallback paragraphs remain).
+
+### `admin/index.html` (`#panel-beranda`)
+- New list cards (copied from `tentang.misi`): `data-list` / `data-template` / `data-empty-for` / `data-list-path` =
+  `tentang.latarBelakang` (label "paragraf latar belakang", max 10, textarea maxlength 2000 rows 6, between Paragraf and Misi),
+  `tentang.tujuan` (label "tujuan", max 20, maxlength 400) and `tentang.kegiatan` (label "kegiatan", max 20, maxlength 400),
+  both after Misi. Logic still needs: `LISTS`, `DEFAULT_ITEM`, `summaryOf` and the client validator spec.
+- Existing paragraf card heading renamed "Paragraf ringkasan (beranda)". Panel header now has a plain link
+  `<a href="/profil" target="_blank" rel="noopener">Lihat halaman profil</a>` (no handler).
+
+### CSS (`assets/css/site.css`, appended under `/* Profil page … */`)
+`.menu a[aria-current="page"]`, `.btn-about`, `.page-head`, `.jump`, `.psec`/`.psec-alt`, `.prose`, `.vm-page` (+`.vm-visi`/`.vm-misi`),
+`.num-grid`/`.num-grid-alt`, `.pclose`. Existing rules untouched.
+
 ## Appendix — content (verbatim + typo fixes listed in decision 4)
 
 ```json

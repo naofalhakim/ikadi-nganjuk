@@ -436,7 +436,7 @@
       <section class="panel" id="panel-beranda" data-panel="beranda" aria-labelledby="h-panel-beranda" hidden>
         <div class="panel-head">
           <h1 id="h-panel-beranda">Beranda &amp; Tentang</h1>
-          <p>Teks pembuka di halaman depan dan bagian Tentang Kami.</p>
+          <p>Teks pembuka di halaman depan, bagian Tentang Kami, dan isi halaman Profil. <a href="/profil" target="_blank" rel="noopener">Lihat halaman profil</a></p>
         </div>
 
         <div class="card">
@@ -503,7 +503,7 @@
 
         <!-- Daftar: tentang.paragraf -->
         <div class="card">
-          <h2>Paragraf Tentang</h2>
+          <h2>Paragraf ringkasan (beranda)</h2>
           <div class="list-meta"><p class="hint">Urutan di sini = urutan di situs. Maksimal 10 paragraf.</p></div>
           <div class="list" data-list="tentang.paragraf" data-item-label="paragraf" data-max="10"></div>
           <template data-template="tentang.paragraf">
@@ -534,6 +534,41 @@
             <button type="button" class="btn btn-line" data-action="add-item" data-list-path="tentang.paragraf">Tambah paragraf</button>
           </div>
           <div class="list-add"><button type="button" class="btn btn-line" data-action="add-item" data-list-path="tentang.paragraf">Tambah paragraf</button></div>
+        </div>
+
+        <!-- Daftar: tentang.latarBelakang -->
+        <div class="card">
+          <h2>Latar belakang (halaman Profil)</h2>
+          <div class="list-meta"><p class="hint">Tampil di halaman Profil, bagian Latar Belakang, satu paragraf per baris. Maksimal 10 paragraf.</p></div>
+          <div class="list" data-list="tentang.latarBelakang" data-item-label="paragraf latar belakang" data-max="10"></div>
+          <template data-template="tentang.latarBelakang">
+            <article class="row" data-row>
+              <div class="row-head">
+                <button type="button" class="row-toggle" data-action="toggle-row" aria-expanded="false">
+                  <span class="row-num" aria-hidden="true"></span>
+                  <span class="row-text"><span class="row-title" data-summary-title></span><span class="row-meta" data-summary-meta></span></span>
+                  <span class="chev" aria-hidden="true"></span>
+                </button>
+                <div class="row-actions">
+                  <button type="button" class="btn btn-line btn-sm" data-action="move-up">Naik</button>
+                  <button type="button" class="btn btn-line btn-sm" data-action="move-down">Turun</button>
+                  <button type="button" class="btn btn-danger-line btn-sm" data-action="delete-row">Hapus</button>
+                </div>
+              </div>
+              <div class="row-body" hidden>
+                <div class="field">
+                  <label><span class="lbl">Isi paragraf latar belakang</span><textarea data-field="." maxlength="2000" rows="6"></textarea></label>
+                  <p class="field-error" data-error-for-field="."></p>
+                </div>
+              </div>
+              <p class="row-error" data-row-error role="alert"></p>
+            </article>
+          </template>
+          <div class="list-empty" data-empty-for="tentang.latarBelakang">
+            <p>Belum ada paragraf latar belakang. Paragraf tampil di halaman Profil.</p>
+            <button type="button" class="btn btn-line" data-action="add-item" data-list-path="tentang.latarBelakang">Tambah paragraf</button>
+          </div>
+          <div class="list-add"><button type="button" class="btn btn-line" data-action="add-item" data-list-path="tentang.latarBelakang">Tambah paragraf</button></div>
         </div>
 
         <!-- Daftar: tentang.misi -->
@@ -569,6 +604,76 @@
             <button type="button" class="btn btn-line" data-action="add-item" data-list-path="tentang.misi">Tambah misi</button>
           </div>
           <div class="list-add"><button type="button" class="btn btn-line" data-action="add-item" data-list-path="tentang.misi">Tambah misi</button></div>
+        </div>
+
+        <!-- Daftar: tentang.tujuan -->
+        <div class="card">
+          <h2>Tujuan</h2>
+          <div class="list-meta"><p class="hint">Tampil di halaman Profil, bagian Tujuan, sebagai butir bernomor. Maksimal 20 tujuan.</p></div>
+          <div class="list" data-list="tentang.tujuan" data-item-label="tujuan" data-max="20"></div>
+          <template data-template="tentang.tujuan">
+            <article class="row" data-row>
+              <div class="row-head">
+                <button type="button" class="row-toggle" data-action="toggle-row" aria-expanded="false">
+                  <span class="row-num" aria-hidden="true"></span>
+                  <span class="row-text"><span class="row-title" data-summary-title></span><span class="row-meta" data-summary-meta></span></span>
+                  <span class="chev" aria-hidden="true"></span>
+                </button>
+                <div class="row-actions">
+                  <button type="button" class="btn btn-line btn-sm" data-action="move-up">Naik</button>
+                  <button type="button" class="btn btn-line btn-sm" data-action="move-down">Turun</button>
+                  <button type="button" class="btn btn-danger-line btn-sm" data-action="delete-row">Hapus</button>
+                </div>
+              </div>
+              <div class="row-body" hidden>
+                <div class="field">
+                  <label><span class="lbl">Isi tujuan</span><textarea data-field="." maxlength="400" rows="3"></textarea></label>
+                  <p class="field-error" data-error-for-field="."></p>
+                </div>
+              </div>
+              <p class="row-error" data-row-error role="alert"></p>
+            </article>
+          </template>
+          <div class="list-empty" data-empty-for="tentang.tujuan">
+            <p>Belum ada tujuan. Tujuan tampil sebagai daftar bernomor di halaman Profil.</p>
+            <button type="button" class="btn btn-line" data-action="add-item" data-list-path="tentang.tujuan">Tambah tujuan</button>
+          </div>
+          <div class="list-add"><button type="button" class="btn btn-line" data-action="add-item" data-list-path="tentang.tujuan">Tambah tujuan</button></div>
+        </div>
+
+        <!-- Daftar: tentang.kegiatan -->
+        <div class="card">
+          <h2>Kegiatan</h2>
+          <div class="list-meta"><p class="hint">Tampil di halaman Profil, bagian Kegiatan, sebagai butir bernomor. Maksimal 20 kegiatan. Terpisah dari "Kegiatan Terbaru" di menu Kegiatan.</p></div>
+          <div class="list" data-list="tentang.kegiatan" data-item-label="kegiatan" data-max="20"></div>
+          <template data-template="tentang.kegiatan">
+            <article class="row" data-row>
+              <div class="row-head">
+                <button type="button" class="row-toggle" data-action="toggle-row" aria-expanded="false">
+                  <span class="row-num" aria-hidden="true"></span>
+                  <span class="row-text"><span class="row-title" data-summary-title></span><span class="row-meta" data-summary-meta></span></span>
+                  <span class="chev" aria-hidden="true"></span>
+                </button>
+                <div class="row-actions">
+                  <button type="button" class="btn btn-line btn-sm" data-action="move-up">Naik</button>
+                  <button type="button" class="btn btn-line btn-sm" data-action="move-down">Turun</button>
+                  <button type="button" class="btn btn-danger-line btn-sm" data-action="delete-row">Hapus</button>
+                </div>
+              </div>
+              <div class="row-body" hidden>
+                <div class="field">
+                  <label><span class="lbl">Isi kegiatan</span><textarea data-field="." maxlength="400" rows="3"></textarea></label>
+                  <p class="field-error" data-error-for-field="."></p>
+                </div>
+              </div>
+              <p class="row-error" data-row-error role="alert"></p>
+            </article>
+          </template>
+          <div class="list-empty" data-empty-for="tentang.kegiatan">
+            <p>Belum ada kegiatan. Kegiatan tampil sebagai daftar bernomor di halaman Profil.</p>
+            <button type="button" class="btn btn-line" data-action="add-item" data-list-path="tentang.kegiatan">Tambah kegiatan</button>
+          </div>
+          <div class="list-add"><button type="button" class="btn btn-line" data-action="add-item" data-list-path="tentang.kegiatan">Tambah kegiatan</button></div>
         </div>
       </section>
 

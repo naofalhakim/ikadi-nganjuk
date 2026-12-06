@@ -246,3 +246,55 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   section{padding:64px 0}
   .hero .wrap{padding-top:64px;padding-bottom:64px}
 }
+
+/* Profil page (profil.html) + "Baca profil lengkap" button on index.html */
+.menu a[aria-current="page"]{color:var(--green-700);font-weight:600;text-decoration:underline;text-decoration-color:var(--logo-gold);text-decoration-thickness:2px;text-underline-offset:8px}
+.btn-about{margin-top:8px}
+
+.page-head{background:#fff;border-bottom:1px solid var(--line);padding:56px 0 40px}
+.page-head h1{font-size:clamp(32px,4.5vw,48px);margin:10px 0 14px}
+.page-head .lead{max-width:640px;color:var(--muted);font-size:18px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.jump a{border:1.5px solid var(--line);background:var(--cream);font-size:14px;font-weight:500;padding:7px 14px;border-radius:999px;text-decoration:none;color:var(--ink);transition:background .2s,border-color .2s}
+.jump a:hover{border-color:var(--green-700);background:var(--green-100)}
+
+.psec{padding:72px 0;scroll-margin-top:80px}
+.psec-alt{background:var(--green-100)}
+.psec .head{margin-bottom:32px}
+.psec .head h2{margin-bottom:0}
+
+.prose{max-width:68ch;border-left:3px solid var(--logo-gold);padding-left:24px}
+.prose p{font-size:17px;line-height:1.8;color:var(--ink);margin-bottom:20px}
+.prose p:last-child{margin-bottom:0}
+
+.vm-page{max-width:960px}
+.vm-page .eyebrow{margin-bottom:12px}
+.vm-page .visi{font-size:19px;line-height:1.6}
+
+.num-grid{list-style:none;counter-reset:n;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.num-grid li{counter-increment:n;display:grid;grid-template-columns:36px minmax(0,1fr);gap:16px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;color:var(--ink);overflow-wrap:break-word}
+.num-grid li::before{content:counter(n,decimal-leading-zero);width:36px;height:36px;border-radius:50%;background:var(--green-100);color:var(--green-800);font-weight:700;font-size:13px;display:grid;place-items:center}
+.num-grid-alt li::before{background:var(--green-800);color:var(--gold)}
+
+.pclose{background:var(--green-900);color:#fff;padding:40px 0;scroll-margin-top:80px}
+.pclose .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.pclose p{max-width:520px;font-size:14px;color:rgba(255,255,255,.75)}
+.pclose p a{color:var(--gold);text-underline-offset:3px}
+.pclose .btn-primary{background:var(--gold);color:var(--green-900)}
+.pclose .btn-primary:hover{background:#f5d24a}
+
+@media (min-width:900px){
+  .num-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vm-page{display:grid;grid-template-columns:5fr 7fr;padding:40px}
+  .vm-page .visi{border-bottom:0;padding-bottom:0;margin-bottom:0}
+  .vm-visi{padding-right:40px;border-right:1px solid var(--line)}
+  .vm-misi{padding-left:40px}
+}
+@media (max-width:760px){
+  .page-head{padding:40px 0 28px}
+  .psec{padding:48px 0}
+  .prose{padding-left:18px}
+  .prose p{font-size:16px}
+  .num-grid li{padding:18px;gap:14px}
+  .pclose{padding:32px 0}
+}
