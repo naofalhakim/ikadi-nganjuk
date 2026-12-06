@@ -176,9 +176,12 @@ Source of truth: `api/_lib/schema.js` (strict: unknown keys are rejected, every 
 | `beranda.lead` | string 1–400 |
 | `beranda.ayat.{arab,terjemah,sumber}` | string 1–400 / 1–400 / 1–80 |
 | `tentang.judul` | string 1–160, 1 baris |
-| `tentang.paragraf[]` | 0–10 × string 1–2000 |
+| `tentang.paragraf[]` | 0–10 × string 1–2000 (homepage summary paragraphs) |
+| `tentang.latarBelakang[]` | 0–10 × string 1–2000 (halaman `/profil`) |
 | `tentang.visi` | string 1–600 |
 | `tentang.misi[]` | 0–20 × string 1–400 |
+| `tentang.tujuan[]` | 0–20 × string 1–400 (halaman `/profil`) |
+| `tentang.kegiatan[]` | 0–20 × string 1–400 (halaman `/profil`) |
 | `statistik[]` | 0–4 × `{ angka: string 1–20, label: string 1–80 }` (angka is text, e.g. `"20"`, `"[00]"`) |
 | `program[]` | 0–12 × `{ ikon: enum, judul: 1–80, deskripsi: 1–400 }` |
 | `jadwal.catatan` | string ≤300 |

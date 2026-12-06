@@ -66,8 +66,11 @@ const SPEC = obj('Konten', {
   tentang: obj('Tentang', {
     judul: req('Judul', 160, { single: true }),
     paragraf: arr('Paragraf', req('Paragraf', 2000), { max: 10 }),
+    latarBelakang: arr('Latar belakang', req('Latar belakang', 2000), { max: 10 }),
     visi: req('Visi', 600),
     misi: arr('Misi', req('Misi', 400), { max: 20 }),
+    tujuan: arr('Tujuan', req('Tujuan', 400), { max: 20 }),
+    kegiatan: arr('Kegiatan', req('Kegiatan', 400), { max: 20 }),
   }),
   statistik: arr('Statistik', obj('Statistik', {
     angka: req('Angka', 20, { single: true }),
