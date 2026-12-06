@@ -3,9 +3,9 @@
   "umum": {
     "namaOrganisasi": "Pengurus Daerah IKADI Kabupaten Nganjuk",
     "alamat": "[Jl. …, Kec. …, Kabupaten Nganjuk, Jawa Timur]",
-    "whatsapp": "",
-    "whatsappTampil": "[08xx-xxxx-xxxx]",
-    "email": "",
+    "whatsapp": "6281230004133",
+    "whatsappTampil": "+62 812-3000-4133",
+    "email": "pd.ikadinganjuk@gmail.com",
     "sosial": {
       "facebook": "https://www.facebook.com/ikadi.nganjuk.3",
       "youtube": "https://www.youtube.com/@ikadi.nganjuk",
@@ -33,13 +33,12 @@
       "IKADI Kabupaten Nganjuk merupakan pengurus daerah yang berkhidmat di [tahun berdiri], berada di bawah koordinasi Pengurus Wilayah IKADI Jawa Timur. Kami bersinergi dengan masjid, pesantren, sekolah, majelis taklim, serta pemerintah daerah untuk menghadirkan dakwah yang mempersatukan umat.",
       "[Tambahkan sejarah singkat berdirinya IKADI Nganjuk di sini.]"
     ],
-    "visi": "[Sesuaikan dengan AD/ART] Menjadi wadah dai yang profesional dan terpercaya dalam mewujudkan masyarakat Nganjuk yang berakhlak mulia, rukun, dan diridhai Allah SWT.",
+    "visi": "Menjadi Ormas perekat umat dan bangsa melalui dakwah Islam rahmatan lil’alamin dalam bingkai Negara Kesatuan Republik Indonesia.",
     "misi": [
-      "Meningkatkan kualitas keilmuan dan kompetensi dakwah para dai.",
-      "Menyebarkan Islam yang wasathiyah dan rahmatan lil ‘alamin.",
-      "Membina majelis taklim, remaja masjid, dan generasi muda.",
-      "Menjalin sinergi dengan ormas Islam, pemerintah, dan masyarakat.",
-      "Menghadirkan dakwah yang menjawab persoalan sosial umat."
+      "Menumbuhkembangkan anggota Ikadi yang berwawasan kebangsaan dan kebhinekaan dan dakwah yang berkarakter Islam wasathiyah, berhaluan Ahlussunnah Wal Jamaah.",
+      "Menampilkan konsep Islam sebagai solusi bagi permasalahan umat dan bangsa yang berbasis kebhinekaan.",
+      "Mewujudkan tujuan Pendidikan Nasional yang meningkatkan keimanan, ketaqwaan, akhlak mulia dan mencerdaskan kehidupan umat dan bangsa.",
+      "Menjadikan Ikadi sebagai ormas besar perekat umat dan bangsa bersama ormas lainnya."
     ]
   },
   "statistik": [
