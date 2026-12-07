@@ -324,7 +324,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .vbody{padding:16px 18px 18px}
 .shorts .vbody{padding:10px 12px 14px}
 .vbody .vt{display:inline-block;font-size:12px;font-weight:700;color:var(--tag-ink);background:var(--tag-bg);padding:2px 9px;border-radius:999px;margin-bottom:8px}
-.vbody h3{font-family:"Plus Jakarta Sans",sans-serif;font-size:16px;font-weight:600;line-height:1.4;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vbody h3{font-family:"Plus Jakarta Sans",sans-serif;font-size:16px;font-weight:600;line-height:1.4;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .shorts .vbody h3{font-size:14px}
 .vbody p{font-size:13px;color:var(--muted);margin-top:6px}
 .vempty{grid-column:1/-1;text-align:center;padding:48px 20px;background:var(--surface);border:1px dashed var(--line);border-radius:var(--radius)}
@@ -452,3 +452,71 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
   .num-grid li{padding:18px;gap:14px}
   .pclose{padding:32px 0}
 }
+
+/* ============================================================
+   MINI SCROLL — daftar Video Kajian
+   Ditempelkan di bagian paling bawah site.css
+   ============================================================ */
+
+/* Kotak daftar video (berlaku untuk tab Kajian Ahad Pagi & Shorts) */
+.vgrid{
+  max-height:min(700px,85vh); /* batas tinggi kotak daftar */
+  overflow-y:auto;            /* gulir hanya di dalam kotak ini */
+  overflow-x:hidden;          /* tidak ada gulir mendatar */
+  padding:10px;               /* ruang agar bayangan kartu tidak terpotong */
+  margin:-10px;               /* penyeimbang padding, posisi tetap sejajar */
+  scrollbar-width:thin;                                /* Firefox */
+  scrollbar-color:var(--link-green) var(--surface-alt);/* Firefox */
+  scrollbar-gutter:stable;    /* lebar daftar tidak bergeser saat memfilter */
+}
+
+/* Bilah gulir untuk Chrome, Edge, dan Safari */
+.vgrid::-webkit-scrollbar{width:8px}
+.vgrid::-webkit-scrollbar-track{background:transparent}
+.vgrid::-webkit-scrollbar-thumb{background:var(--link-green);border-radius:999px}
+.vgrid::-webkit-scrollbar-thumb:hover{background:var(--logo-gold)}
+
+/* Layar kecil: kotak lebih pendek supaya tidak memenuhi layar HP */
+@media (max-width:760px){
+  .vgrid{max-height:480px}
+}
+
+/* Perbaikan kontras  */
+:root{
+  --link-green:#037a35;        /* tautan hijau: 4,15 -> ±5,5 */
+  --btn-primary-hover:#037a35; /* hover tombol utama: 4,15 -> ±5,5 */
+  --gold-text:#826600;         /* label emas: 4,3-4,4 -> ±4,8-5,3 */
+  --focus-ring:#047034;        /* garis fokus keyboard di mode terang */
+}
+html[data-theme="dark"]{
+  --btn-primary-bg:#048439;    /* tombol gelap: 4,46 -> ±4,8 */
+  --btn-primary-hover:#036b31; /* hover gelap: 3,30 -> ±6,7 */
+  --focus-ring:#edc426;        /* emas tetap bagus di latar gelap */
+}
+:focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
+
+/* ============================================================
+   NAVIGASI — penanda menu aktif + tombol kembali ke atas
+   ============================================================ */
+
+/* Menu yang sedang aktif: gaya sama dengan penanda halaman profil */
+.menu a[aria-current="true"]{
+  color:var(--link-green);
+  font-weight:600;
+  text-decoration:underline;
+  text-decoration-color:var(--logo-gold);
+  text-decoration-thickness:2px;
+  text-underline-offset:8px;
+}
+
+/* Tombol "Undang Dai" aktif dengan cincin emas, bukan garis bawah */
+.menu .btn[aria-current="true"]{
+  color:#fff;
+  text-decoration:none;
+  box-shadow:0 0 0 2px var(--logo-gold);
+}
+
+/* Tombol kembali ke atas di footer (memakai gaya btn-ghost yang sudah ada) */
+.to-top{padding:9px 16px;font-size:14px}
+.to-top svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.to-top:hover{border-color:var(--logo-gold)}
