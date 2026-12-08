@@ -454,31 +454,67 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 }
 
 /* ============================================================
-   MINI SCROLL — daftar Video Kajian
-   Ditempelkan di bagian paling bawah site.css
+   MINI SCROLL v2 — daftar Video Kajian
+   Vertikal & elegan di layar lebar; berubah menjadi carousel
+   mendatar di layar sempit. Menggantikan blok MINI SCROLL lama.
    ============================================================ */
 
-/* Kotak daftar video (berlaku untuk tab Kajian Ahad Pagi & Shorts) */
-.vgrid{
-  max-height:min(700px,85vh); /* batas tinggi kotak daftar */
-  overflow-y:auto;            /* gulir hanya di dalam kotak ini */
-  overflow-x:hidden;          /* tidak ada gulir mendatar */
-  padding:10px;               /* ruang agar bayangan kartu tidak terpotong */
-  margin:-10px;               /* penyeimbang padding, posisi tetap sejajar */
-  scrollbar-width:thin;                                /* Firefox */
-  scrollbar-color:var(--link-green) var(--surface-alt);/* Firefox */
-  scrollbar-gutter:stable;    /* lebar daftar tidak bergeser saat memfilter */
+/* Warna bilah gulir mengikuti tema (terang & gelap) */
+:root{
+  --scroll-thumb:rgba(4,112,52,.35);
+  --scroll-thumb-hover:rgba(4,112,52,.7);
+}
+html[data-theme="dark"]{
+  --scroll-thumb:rgba(67,212,130,.35);
+  --scroll-thumb-hover:rgba(67,212,130,.7);
 }
 
-/* Bilah gulir untuk Chrome, Edge, dan Safari */
-.vgrid::-webkit-scrollbar{width:8px}
-.vgrid::-webkit-scrollbar-track{background:transparent}
-.vgrid::-webkit-scrollbar-thumb{background:var(--link-green);border-radius:999px}
-.vgrid::-webkit-scrollbar-thumb:hover{background:var(--logo-gold)}
+.vgrid{
+  max-height:min(680px,82vh);
+  overflow-y:auto;
+  overflow-x:hidden;
+  padding:8px;                 /* ruang agar bayangan kartu tidak terpotong */
+  margin:-8px;                 /* penyeimbang supaya tetap sejajar judul */
+  scrollbar-width:thin;
+  scrollbar-color:var(--scroll-thumb) transparent;
+  scrollbar-gutter:stable;
+}
 
-/* Layar kecil: kotak lebih pendek supaya tidak memenuhi layar HP */
+/* Bilah gulir ramping: tipis, membulat, nyaris tak terlihat */
+.vgrid::-webkit-scrollbar{width:6px;height:6px}
+.vgrid::-webkit-scrollbar-track{background:transparent}
+.vgrid::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border-radius:999px}
+.vgrid::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-hover)}
+
+/* Tepi memudar = petunjuk halus "masih ada isi di arah ini".
+   Kelas fade-* dipasang otomatis oleh nav-ui.js, jadi tepinya
+   hanya memudar kalau benar-benar masih ada konten tersembunyi. */
+.vgrid.fade-bawah{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 56px),transparent)}
+.vgrid.fade-atas{-webkit-mask-image:linear-gradient(to top,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to top,#000 calc(100% - 56px),transparent)}
+.vgrid.fade-atas.fade-bawah{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 56px,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to bottom,transparent,#000 56px,#000 calc(100% - 56px),transparent)}
+.vgrid.fade-kanan{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 56px),transparent)}
+.vgrid.fade-kiri{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 56px),transparent)}
+.vgrid.fade-kiri.fade-kanan{-webkit-mask-image:linear-gradient(to right,transparent,#000 56px,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to right,transparent,#000 56px,#000 calc(100% - 56px),transparent)}
+
+/* ---- Layar sempit: berubah jadi carousel mendatar ---- */
 @media (max-width:760px){
-  .vgrid{max-height:480px}
+  .vgrid{
+    grid-template-columns:none;
+    grid-auto-flow:column;                 /* kartu mengalir menyamping */
+    grid-auto-columns:clamp(230px,74vw,310px);
+    gap:14px;
+    max-height:none;
+    overflow-x:auto;
+    overflow-y:hidden;
+    padding:8px 4px 14px;
+    margin:0;
+    scrollbar-gutter:auto;
+    scroll-snap-type:x mandatory;          /* kartu "mengunci" rapi saat digeser */
+    scroll-padding-left:4px;
+  }
+  .vgrid>*{scroll-snap-align:start}
+  .vgrid.shorts{grid-template-columns:none;grid-auto-columns:clamp(150px,46vw,200px)}
+  .vgrid .vempty{grid-column:auto;min-width:min(440px,84vw)}
 }
 
 /* Perbaikan kontras  */
@@ -520,3 +556,37 @@ html[data-theme="dark"]{
 .to-top{padding:9px 16px;font-size:14px}
 .to-top svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .to-top:hover{border-color:var(--logo-gold)}
+
+/* ============================================================
+   MINI SCROLL v3 — affordance carousel mendatar
+   Panah besar + garis posisi + kalimat petunjuk, hanya muncul
+   saat mode mendatar dan memang ada yang bisa digeser.
+   ============================================================ */
+.vcarousel{position:relative}
+
+.vcarousel-bar{display:none;align-items:center;gap:12px;margin-top:16px}
+
+.vnav{
+  width:46px;height:46px;flex:none;border-radius:50%;
+  border:2px solid var(--logo-gold);
+  background:var(--btn-primary-bg);color:#fff;
+  display:grid;place-items:center;cursor:pointer;
+  box-shadow:var(--shadow-card);
+  transition:background .2s,transform .2s,opacity .2s;
+}
+.vnav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.vnav:hover:not(:disabled){background:var(--btn-primary-hover);transform:translateY(-1px)}
+.vnav:disabled{opacity:.35;cursor:default;box-shadow:none}
+
+.vprogress{flex:1;height:6px;border-radius:999px;background:var(--line);overflow:hidden}
+.vprogress span{display:block;height:100%;width:0;background:var(--logo-gold);border-radius:999px;transition:width .15s linear}
+
+.vhint{display:none;align-items:center;justify-content:center;gap:8px;margin-top:12px;font-size:13px;color:var(--muted);text-align:center}
+.vhint svg{width:18px;height:18px;flex:none;stroke:var(--link-green);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:vhint-geser 1.6s ease-in-out infinite}
+@keyframes vhint-geser{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.vhint svg{animation:none}}
+
+@media (max-width:760px){
+  .vcarousel:not(.pas) .vcarousel-bar{display:flex}
+  .vcarousel:not(.pas) .vhint{display:flex}
+}
