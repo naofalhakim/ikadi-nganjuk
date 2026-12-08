@@ -138,7 +138,50 @@
     return pending;
   }
 
+  function initTheme() {
+    var btn = document.getElementById('theme-toggle');
+    var root = document.documentElement;
+    var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    function getTheme() {
+      if (root.dataset.theme === 'dark' || root.dataset.theme === 'light') return root.dataset.theme;
+      return mq && mq.matches ? 'dark' : 'light';
+    }
+    function syncButton(t) {
+      if (!btn) return;
+      var isDark = t === 'dark';
+      var lbl = isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap';
+      btn.setAttribute('aria-pressed', String(isDark));
+      btn.setAttribute('aria-label', lbl);
+      btn.setAttribute('title', lbl);
+    }
+    function applyTheme(t, animate) {
+      if (animate) {
+        root.classList.add('theme-transition');
+        window.setTimeout(function () { root.classList.remove('theme-transition'); }, 320);
+      }
+      root.dataset.theme = t;
+      syncButton(t);
+    }
+    applyTheme(getTheme(), false);
+    if (btn) {
+      btn.addEventListener('click', function () {
+        var next = getTheme() === 'dark' ? 'light' : 'dark';
+        applyTheme(next, true);
+        try { localStorage.setItem('ikadi-theme', next); } catch (e) { /* abaikan */ }
+      });
+    }
+    if (mq) {
+      var onChange = function (e) {
+        try { if (localStorage.getItem('ikadi-theme')) return; } catch (err) { /* abaikan */ }
+        applyTheme(e.matches ? 'dark' : 'light', true);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    }
+  }
+
   function initChrome() {
+    initTheme();
     var y = document.getElementById('y');
     if (y) y.textContent = new Date().getFullYear();
     var t = document.querySelector('.toggle'), m = document.getElementById('menu');
